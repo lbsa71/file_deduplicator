@@ -53,3 +53,17 @@ from the committed revision, commit the claims, and run
 `npx @lbsa71/specks@0.11.0 rate ID` from a clean checkout. Inspect and commit
 the verdict before the next review. A scoped strict check covers only its
 selection. Use unfiltered `retrofit --strict` to measure the whole project.
+
+## Initial evidence for the [manual server preference](../specs/001-worker-origin/spec.md)
+
+All hashes below are SHA-256 over full files at
+`be083a1d0f694e26236bfd7b3022affc860777b8`. Line numbers refer to that revision.
+
+| File | Lines | SHA-256 |
+| --- | --- | --- |
+| `packages/google-photos/README.md` | 347–355 | `f58c682d5afa78d56fcbf4940e7166f774632e2d796c589c5d9e7caf8736743d` |
+| `apps/web/README.md` | 153–155 | `c1d97f70b638098929ebd9eb5255d37c3948564819f4d134a15e619735fffa6d` |
+| `CONTRIBUTING.md` | 36–56 | `9645448fc17f88a11212332e686061009e574b45ae7922b96fd631eed8daae1f` |
+| `packages/google-photos/capture-extension/popup.js` | 12–20, 46–55, 100–103 | `17626d1225b19517f74c93979d2689ce5294fdf8eaccd44d2475171cf3001221` |
+| `packages/google-photos/src/worker-origin.js` | 1–31 | `294b5e92d97ff3627eb94d83a9190c6be721040f90abd9c1831d7dae394c614f` |
+| `packages/google-photos/test/worker-origin.test.js` | 1–57 | `5a42e8efd4100d6eb917b60b641067114b410d1d1fba40dbb56af1737ad2ab00` |
