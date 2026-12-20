@@ -15,7 +15,7 @@ from functools import lru_cache
 from pathlib import Path
 from uuid import uuid4
 
-from .model import APPLICATION_STATE, STATE, Inventory, Signature, auxiliary_name, protected_directory, relative_path
+from .model import APPLICATION_STATE, STATE, Inventory, Signature, auxiliary_name, protected_directory, relative_path, takeout_staging
 from .ports import BusyError
 
 
@@ -90,7 +90,8 @@ class LocalFileSystem:
             allowed = []
             for name in sorted(dirs):
                 child = Path(directory) / name
-                if auxiliary_name(name) or (not prefix and name in APPLICATION_STATE) or child.is_symlink():
+                if (auxiliary_name(name) or (not prefix and name in APPLICATION_STATE)
+                        or (Path(directory) == self.root and takeout_staging(name)) or child.is_symlink()):
                     continue
                 try:
                     info = child.stat(follow_symlinks=False)

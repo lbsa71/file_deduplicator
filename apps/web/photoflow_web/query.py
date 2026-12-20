@@ -72,6 +72,13 @@ def normalize_filters(value=None):
 
 def create_indexes(db):
     db.executescript("""
+        CREATE TABLE IF NOT EXISTS studio_items(
+          id TEXT PRIMARY KEY, status TEXT NOT NULL, content TEXT NOT NULL, details TEXT NOT NULL
+        );
+        CREATE INDEX IF NOT EXISTS studio_status ON studio_items(status,id);
+        CREATE TABLE IF NOT EXISTS studio_ai(
+          content TEXT PRIMARY KEY, suggestion TEXT NOT NULL
+        );
         CREATE TABLE IF NOT EXISTS query_labels(
           id TEXT NOT NULL,facet TEXT NOT NULL,value TEXT NOT NULL,
           PRIMARY KEY(id,facet,value)
@@ -85,6 +92,15 @@ def create_indexes(db):
         CREATE INDEX IF NOT EXISTS query_types ON query_properties(media_type,id);
         CREATE INDEX IF NOT EXISTS query_favorites ON query_properties(favorite,id);
         """)
+
+
+def approximate_date(record):
+    review = record.get("studio", {})
+    if not record["resolved"].get("capture_time") and review.get("sha256") == record[
+        "file"
+    ].get("sha256"):
+        return review.get("approximate") or ""
+    return ""
 
 
 def index_record(db, record):
@@ -108,10 +124,14 @@ def index_record(db, record):
         in VIDEO_EXTENSIONS
         else "image"
     )
+    period = day or approximate_date(record)
     db.execute(
         "INSERT OR REPLACE INTO query_properties VALUES(?,?,?,?,?)",
-        (ident, day, day[:4], media_type, int(metadata.get("favorite") is True)),
+        (ident, period, period[:4], media_type, int(metadata.get("favorite") is True)),
     )
+    from .studio import index_item
+
+    index_item(db, record, day, media_type)
     db.execute("DELETE FROM query_labels WHERE id=?", (ident,))
     rows = []
     for field in LABELS:
@@ -148,6 +168,10 @@ class Query:
         filters = self.filters
         conditions = ["l.trashed=?"]
         params = [int(self.trash)]
+        if not self.trash and not self.folder:
+            conditions.append(
+                "l.id NOT IN (SELECT id FROM studio_items WHERE status='archived')"
+            )
         if not self.duplicates and not self.folder and not self.trash:
             conditions.append("l.duplicate=0")
         if self.folder and self.folder != ".":
@@ -181,10 +205,18 @@ class Query:
             elif filters["date"] == "known" or filters["from"] or filters["to"]:
                 conditions.append("p.day<>''")
             if filters["from"]:
-                conditions.append("p.day>=?")
+                # Include estimates only if the entire period lies inside the
+                # requested range. Never assert a particular day for an estimate.
+                conditions.append("""CASE length(p.day)
+                    WHEN 4 THEN p.day || '-01-01'
+                    WHEN 7 THEN p.day || '-01'
+                    ELSE p.day END >= ?""")
                 params.append(filters["from"])
             if filters["to"]:
-                conditions.append("p.day<=?")
+                conditions.append("""CASE length(p.day)
+                    WHEN 4 THEN p.day || '-12-31'
+                    WHEN 7 THEN date(p.day || '-01','+1 month','-1 day')
+                    ELSE p.day END <= ?""")
                 params.append(filters["to"])
         if filters["favorite"] != "any":
             conditions.append("p.favorite=?")

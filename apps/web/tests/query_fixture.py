@@ -27,7 +27,7 @@ PASSWORD = "fixture-local-only"
 COUNT = 108
 
 
-def prepare(base):
+def prepare(base, studio=False):
     root = base / "library"
     atomic(
         root / ".photoflow/library.json",
@@ -93,6 +93,28 @@ def prepare(base):
                 "distance_km": 0.02,
             },
         }
+        if studio and index < 30:
+            record["sources"][0]["documents"] = []
+            record["overrides"] = {}
+            record["stages"] = {}
+            source = record["sources"][0]
+            source["original_filename"] = {
+                0: "IMG_20200613_142300.jpg",
+                1: "screenshot-1.jpg",
+                2: "graphic.png",
+                3: "IMG_20200614_090000.jpg",
+                4: "IMG_20200615_180000.jpg",
+            }.get(index, f"holiday-{index:02}.jpg")
+            folder = "news_files" if index == 2 else "summer"
+            source["original_relative_path"] = (
+                "inbox/" + folder + "/" + source["original_filename"]
+            )
+            if index == 2:
+                record["stages"]["embedded_metadata"] = {
+                    "input_key": "fixture",
+                    "completed_at": "2026-10-30T00:00:00Z",
+                    "result": {"PNG:ImageWidth": 64, "PNG:ImageHeight": 48},
+                }
         record["resolved"] = resolve(Record(record))
         record["file"]["sha256"] = hashlib.sha256(photo.read_bytes()).hexdigest()
         signature = filesystem.stat(relative)
@@ -114,10 +136,13 @@ def prepare(base):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--port", type=int, default=8098)
+    parser.add_argument(
+        "--studio", action="store_true", help="Include undated photos and simulated AI"
+    )
     args = parser.parse_args()
     with tempfile.TemporaryDirectory(prefix="photoflow-query-browser-") as temporary:
         base = Path(temporary)
-        root = prepare(base)
+        root = prepare(base, studio=args.studio)
         key, cert = base / "key.pem", base / "cert.pem"
         subprocess.run(
             [
@@ -153,8 +178,26 @@ def main():
             root,
             base / "state",
             auth=auth,
-            role_resolver=lambda username: 2 if username == USER else 0,
+            role_resolver=lambda username: (
+                (3 if args.studio else 2) if username == USER else 0
+            ),
         )
+        if args.studio:
+            # Never contact an installed helper or an external provider.
+            import socket
+            from photoflow_web import studio_ai
+
+            studio_ai.SOCKET = base / "simulated.sock"
+            dummy = socket.socket(socket.AF_UNIX)
+            dummy.bind(str(studio_ai.SOCKET))
+            app.state.studio.analyze = lambda _: {
+                "category": "blank",
+                "confidence": "high",
+                "date": None,
+                "people": "none",
+                "reason": "Uniform frame",
+                "tags": ["Blue"],
+            }
         print(
             json.dumps(
                 {
@@ -177,6 +220,8 @@ def main():
                 log_level="warning",
             )
         finally:
+            if args.studio:
+                dummy.close()
             original = json.loads((base / "manifest.json").read_text())
             changed = [
                 item["id"]

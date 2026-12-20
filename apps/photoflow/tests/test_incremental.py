@@ -158,3 +158,32 @@ class IncrementalTests(unittest.TestCase):
         self.assertIn(path, self.fs.writes)
         self.assertEqual(sum(e['type'] == 'scanned' for e in self.record()[1]['history']),
                          sum(e['type'] == 'scanned' for e in before['history']) + 1)
+
+    def test_scan_does_not_retain_a_second_copy_of_every_sidecar(self):
+        self.warm()
+        loaded = []
+
+        class Inspect:
+            def run(self, batch, ctx):
+                loaded.extend(item.saved for item in batch)
+
+        result = Runner(self.fs, self.clock, self.ids, self.reader,
+                        Config(settle_seconds=0, dry_run=True), stages=[Inspect()]).run()
+        self.assertFalse(result.errors)
+        self.assertEqual(len(loaded), 1)
+        self.assertLessEqual(len(loaded[0]), 32)
+
+    def test_scanner_reuses_repeated_metadata_text_without_changing_content(self):
+        self.fs.put('inbox/album/other.jpg', b'other')
+        self.warm()
+        loaded = []
+
+        class Inspect:
+            def run(self, batch, ctx):
+                loaded.extend(item.record.data['history'][0]['type'] for item in batch)
+
+        result = Runner(self.fs, self.clock, self.ids, self.reader,
+                        Config(settle_seconds=0, dry_run=True), stages=[Inspect()]).run()
+        self.assertFalse(result.errors)
+        self.assertEqual(loaded, ['discovered', 'discovered'])
+        self.assertIs(loaded[0], loaded[1])

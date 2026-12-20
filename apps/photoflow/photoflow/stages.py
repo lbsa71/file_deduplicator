@@ -1,6 +1,7 @@
 """Ordered batch stages. They change in-memory records; the runner persists them."""
 
 import copy
+import hashlib
 import unicodedata
 from collections import defaultdict
 
@@ -264,7 +265,7 @@ class ApplyMoves(ItemStage):
         ctx.event(intended, 'moved', **{'from': old, 'to': item.target, 'policy': 'uuid-date-v1'})
         item.record = ctx.moves.prepare(intended, old, item.target, item.sidecar_path)
         item.sidecar_path = item.target + SIDECAR
-        item.saved = item.record.to_bytes()
+        item.saved = hashlib.sha256(item.record.to_bytes()).digest()
         item.observed = ctx.fs.stat(item.path)
         ctx.summary.moved += 1
 

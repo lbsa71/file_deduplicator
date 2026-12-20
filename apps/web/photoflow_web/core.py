@@ -7,10 +7,10 @@ from contextlib import contextmanager
 from photoflow.adapters import LocalFileSystem
 from photoflow.content import fingerprint
 from photoflow.decisions import DECISIONS, decision_path, is_new_occurrence, read_decisions, trash_manifest
-from photoflow.model import Record, SIDECAR, encoded, timestamp
+from photoflow.model import Record, SIDECAR, encoded, timestamp, takeout_staging
 from photoflow.metadata import resolve
-from photoflow.ports import BusyError
-from .query import Query, TABLES, ORDER, create_indexes, index_record
+from photoflow.ports import BusyError, ChangedError
+from .query import Query, TABLES, ORDER, approximate_date, create_indexes, index_record
 
 
 class Conflict(ValueError):
@@ -222,6 +222,8 @@ class Library:
         meta = {
             k: v for k, v in record.get("resolved", {}).items() if k != "provenance"
         }
+        if estimate := approximate_date(record):
+            meta["approximate_date"] = estimate
         with (
             __import__("contextlib").nullcontext(connection)
             if connection is not None
@@ -247,7 +249,7 @@ class Library:
                     ).casefold(),
                     int(bool(record.get("duplicate_of"))),
                     int(record.get("lifecycle") == "trashed"),
-                    meta.get("capture_time") or "",
+                    meta.get("capture_time") or meta.get("approximate_date") or "",
                 ),
             )
             db.execute(
@@ -287,6 +289,7 @@ class Library:
                 d
                 for d in dirs
                 if d not in (".photoflow", ".takeout-extract", "__MACOSX")
+                and not (Path(parent) == self.root and takeout_staging(d))
                 and not (Path(parent) / d).is_symlink()
                 and (Path(parent) / d).resolve() != self.state.resolve()
             ]
@@ -313,7 +316,7 @@ class Library:
             missing = sorted(ids - set(seen))
             for start in range(0, len(missing), 64):
                 targets = [(ident,) for ident in missing[start : start + 64]]
-                for table in ("photos", "listing", "query_labels", "query_properties", "google_identities"):
+                for table in ("photos", "listing", "query_labels", "query_properties", "google_identities", "studio_items"):
                     db.executemany(f"DELETE FROM {table} WHERE id=?", targets)
                 db.commit()
         return len(seen)
@@ -395,7 +398,8 @@ class Library:
 
     def checked(self, ident, revision):
         record = self.get(ident)
-        record.pop("revision")
+        if record.pop("revision") != revision:
+            raise Conflict("Record changed. Refresh before saving.")
         path = self.path(record["file"]["relative_path"])
         sidecar = path.with_name(path.name + SIDECAR)
         if record.get("lifecycle") == "trashed":
@@ -417,6 +421,22 @@ class Library:
             }
         )
 
+    def preview_signature(self, file):
+        """A remounted volume can change only the inode. Verify bytes before reuse."""
+        path = file["relative_path"]
+        observed = self.fs.stat(path)
+        signature = observed.to_dict()
+        expected = file.get("fingerprint")
+        if expected == signature:
+            return signature
+        if expected and file.get("sha256") and {**expected, "inode": observed.inode} == signature:
+            try:
+                if fingerprint(self.fs, path, observed)[0] == file["sha256"]:
+                    return signature
+            except ChangedError:
+                pass
+        raise Conflict("Source changed. Reconcile the library before rendering or editing.")
+
     def verified_content(self, record, path):
         sha, sample = fingerprint(self.fs, path)
         if record["file"].get("sha256") not in (None, sha):
@@ -430,7 +450,7 @@ class Library:
                             "record_id": record["record_id"], "actor": actor}
         return decision_path(sha), decisions
 
-    def metadata(self, ident, revision, sets, resets, actor):
+    def metadata(self, ident, revision, sets, resets, actor, *, review=None):
         allowed = {
             "title",
             "description",
@@ -462,10 +482,16 @@ class Library:
                 raise ValueError("Invalid favorite")
             if k == "display_rotation" and v not in (0, 90, 180, 270):
                 raise ValueError("Invalid rotation")
-        with self.writer():
+        with self.writer(wait=review is None):
             d, p = self.checked(ident, revision)
             if d.get("lifecycle") == "trashed":
                 raise Conflict("Restore before editing")
+            if review is not None:
+                from .studio import apply_review
+                sets = apply_review(self, d, review)
+            elif "capture_time" in sets or "capture_time" in resets:
+                if "studio" in d:
+                    d["studio"].pop("approximate", None)
             d["overrides"].update(sets)
             for k in resets:
                 d["overrides"].pop(k, None)
@@ -476,7 +502,8 @@ class Library:
                 d["favorite_decision"] = decisions["favorite"]
                 writes = {path: decisions, p.relative_to(self.root).as_posix(): d}
             d["resolved"] = resolve(Record(d))
-            self.event(d, actor, "metadata_edited", set=sets, reset=resets)
+            self.event(d, actor, "metadata_edited", set=sets, reset=resets,
+                       **({"studio": d["studio"]} if review is not None else {}))
             Record.parse(encoded(d), self.id)
             if writes is None:
                 atomic(p, d)

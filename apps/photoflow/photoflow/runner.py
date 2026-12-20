@@ -1,10 +1,12 @@
 """One finite pass, a sealed queue, and one owner of record writes."""
 
+import hashlib
 import json
 import math
 from collections import Counter, defaultdict
 from contextlib import nullcontext
 from dataclasses import dataclass
+from functools import lru_cache
 from pathlib import PurePosixPath
 
 from .content import fingerprint
@@ -85,15 +87,15 @@ class Context:
         if item.sidecar_path != target:
             item.record = self.moves.prepare(item.record, item.path, item.path, item.sidecar_path)
             item.sidecar_path = target
-            item.saved = item.record.to_bytes()
-        elif raw != item.saved:
+            item.saved = hashlib.sha256(item.record.to_bytes()).digest()
+        elif (revision := hashlib.sha256(raw).digest()) != item.saved:
             exists = self.fs.exists(target)
             if exists:
                 current = Record.parse(self.fs.read_bytes(target), self.library_id)
                 if current.id != item.record.id:
                     raise ValueError(f'sidecar collision at {target}')
             self.fs.atomic_write(target, raw, replace=exists)
-            item.saved = raw
+            item.saved = revision
         self.dirty.discard(item.record.id)
 
 
@@ -101,6 +103,18 @@ def discover(ctx):
     fs, inventory = ctx.fs, ctx.inventory
     candidates = {p for p in inventory if PurePosixPath(p).suffix.lower() in ctx.config.extensions}
     loaded, blocked = [], set()
+
+    # Thousands of sidecars repeat the same EXIF keys, stage and history fields.
+    # Share immutable short strings only, in a bounded pool scoped to discovery.
+    @lru_cache(maxsize=16384)
+    def shared(text):
+        return text
+
+    def compact(mapping):
+        return {(shared(k) if len(k) <= 100 else k):
+                (shared(v) if isinstance(v, str) and len(v) <= 100 else v)
+                for k, v in mapping.items()}
+
     for path in sorted(inventory):
         if not path.endswith(SIDECAR):
             continue
@@ -109,7 +123,8 @@ def discover(ctx):
             candidates.add(adjacent)
         try:
             raw = fs.read_bytes(path)
-            loaded.append((path, Record.parse(raw, ctx.library_id), raw))
+            record = Record.parse(raw, ctx.library_id, object_hook=compact)
+            loaded.append((path, record, hashlib.sha256(raw).digest()))
         except (ValueError, OSError, TypeError) as error:
             ctx.summary.errors.append(f'{path}: {error}')
             blocked.add(adjacent)
@@ -119,7 +134,7 @@ def discover(ctx):
         ctx.summary.errors.append(f'duplicate record ID {record_id}; copied sidecars require inspection')
     assigned, items, orphans = set(), [], []
 
-    def attach(sidecar, record, raw, media, verified=False):
+    def attach(sidecar, record, revision, media, verified=False):
         observed = ctx.observations[media]
         old = record.path
         if old != media or sidecar != media + SIDECAR:
@@ -131,21 +146,21 @@ def discover(ctx):
             if sidecar != media + SIDECAR:
                 ctx.reconciled_sidecars[sidecar] = record.id
         assigned.add(media)
-        items.append(WorkItem(record, observed, sidecar, raw))
+        items.append(WorkItem(record, observed, sidecar, revision))
 
-    for sidecar, record, raw in loaded:
+    for sidecar, record, revision in loaded:
         adjacent = sidecar[:-len(SIDECAR)]
         if record.id in repeated:
             blocked.update((adjacent, record.path))
             continue
         if adjacent in candidates and adjacent not in blocked:
             try:
-                attach(sidecar, record, raw, adjacent)
+                attach(sidecar, record, revision, adjacent)
             except (ValueError, OSError, ChangedError) as error:
                 ctx.summary.errors.append(str(error))
                 blocked.add(adjacent)
         else:
-            orphans.append((sidecar, record, raw))
+            orphans.append((sidecar, record, revision))
 
     # Only orphan repair requires hashing unassociated files before normal stages.
     available = candidates - assigned - blocked
@@ -158,7 +173,7 @@ def discover(ctx):
                 ctx.summary.errors.append(f'{path}: {error}')
                 blocked.add(path)
     orphan_counts = Counter(record.sha for _, record, _ in orphans)
-    for sidecar, record, raw in orphans:
+    for sidecar, record, revision in orphans:
         matches = by_hash.get(record.sha, []) if record.sha else []
         # A known locator can disambiguate a sidecar moved on its own. A media
         # relocation with several equal candidates cannot establish occurrence identity.
@@ -166,7 +181,7 @@ def discover(ctx):
             matches = [record.path]
         if len(matches) == 1 and orphan_counts[record.sha] == 1:
             try:
-                attach(sidecar, record, raw, matches[0], verified=True)
+                attach(sidecar, record, revision, matches[0], verified=True)
             except (ValueError, OSError, ChangedError) as error:
                 ctx.summary.errors.append(str(error))
                 blocked.update(matches)

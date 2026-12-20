@@ -1,0 +1,23 @@
+[Unit]
+Description=PhotoFlow optional OpenAI preview analysis
+After=network-online.target
+
+[Service]
+DynamicUser=true
+Group=photoflow-web
+EnvironmentFile=/etc/photoflow-studio.env
+ExecStart=/opt/photoflow-web-venv/bin/python -m photoflow_web.studio_ai
+RuntimeDirectory=photoflow-studio
+RuntimeDirectoryMode=0750
+UMask=0007
+Restart=on-failure
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+InaccessiblePaths=-/mnt/usb/PhotoLibrary -/var/lib/photoflow-web
+MemoryMax=256M
+TasksMax=16
+
+[Install]
+WantedBy=multi-user.target

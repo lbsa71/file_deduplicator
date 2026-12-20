@@ -4,6 +4,7 @@ import json
 import threading
 import time
 from pathlib import Path
+from photoflow.model import takeout_staging
 from watchdog.events import FileSystemEventHandler
 from watchdog.observers import Observer
 
@@ -34,7 +35,9 @@ class Reconciler(FileSystemEventHandler):
                 relative = str(path.relative_to(self.library.root))
             except ValueError:
                 continue
-            if relative.startswith(".photoflow/") or "/.takeout-extract/" in relative:
+            if relative.startswith(
+                (".photoflow/", ".takeout-extract/")
+            ) or takeout_staging(relative.split("/", 1)[0]):
                 continue
             with self.lock:
                 self.changed[relative] = time.monotonic()

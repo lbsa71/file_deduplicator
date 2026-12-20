@@ -28,6 +28,7 @@ test("main views are addressable", () => {
   for (const [path, tab] of [
     ["/photos", "Photos"],
     ["/favorites", "Favorites"],
+    ["/studio", "Studio"],
     ["/duplicates", "Duplicates"],
     ["/trash", "Trash"],
     ["/activity", "Activity"],

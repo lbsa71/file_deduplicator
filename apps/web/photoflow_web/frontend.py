@@ -13,7 +13,7 @@ class FrontendFiles(StaticFiles):
             route = "/" + path.strip("/")
             known = bool(
                 re.fullmatch(
-                    r"/(?:photos(?:/[^/]+)?|folders(?:/.*)?|favorites|duplicates|trash|activity|login)",
+                    r"/(?:photos(?:/[^/]+)?|folders(?:/.*)?|favorites|duplicates|trash|activity|studio|login)",
                     route,
                 )
             )

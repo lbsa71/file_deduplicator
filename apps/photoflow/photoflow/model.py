@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+import re
 from dataclasses import asdict, dataclass, field
 from datetime import datetime
 from pathlib import PurePosixPath
@@ -12,6 +13,12 @@ STATE = '.photoflow'
 MARKER = STATE + '/library.json'
 PENDING = STATE + '/pending'
 APPLICATION_STATE = frozenset((STATE, '.takeout-extract'))
+
+
+def takeout_staging(name: str) -> bool:
+    # Private extraction workspaces are renamed on publication. Never process
+    # their changing contents or recreate sidecars after publication.
+    return bool(re.fullmatch(r'\.takeout-\d{8}T\d{6}Z-partial-[A-Za-z0-9_-]+', name))
 
 
 def auxiliary_name(name: str) -> bool:
@@ -114,8 +121,8 @@ class Record:
         })
 
     @classmethod
-    def parse(cls, raw: bytes, library_id: str):
-        data = json.loads(raw)
+    def parse(cls, raw: bytes, library_id: str, *, object_hook=None):
+        data = json.loads(raw, object_hook=object_hook)
         if not isinstance(data, dict) or data.get('schema_version') != 1:
             raise ValueError('unsupported or malformed record schema')
         if data.get('library_id') != library_id:
@@ -143,6 +150,18 @@ class Record:
         for key in ('resolved', 'overrides', 'stages'):
             if not isinstance(data.get(key), dict):
                 raise ValueError(f'missing {key} object')
+        if 'studio' in data:
+            choice = data['studio']
+            if (not isinstance(choice, dict)
+                    or choice.get('status') not in ('inbox', 'reviewed', 'archived')
+                    or not isinstance(choice.get('sha256'), str)
+                    or not re.fullmatch(r'[0-9a-f]{64}', choice['sha256'])):
+                raise ValueError('invalid Studio decision')
+            if 'approximate' in choice:
+                estimate = choice['approximate']
+                if not isinstance(estimate, str) or not re.fullmatch(r'[0-9]{4}(-[0-9]{2})?', estimate):
+                    raise ValueError('invalid Studio date estimate')
+                datetime.fromisoformat(estimate + ('-01-01' if len(estimate) == 4 else '-01'))
         for section in ('resolved', 'overrides'):
             for key, value in data[section].items():
                 if key in ('people', 'albums', 'place') and (not isinstance(value, list) or not all(isinstance(v, str) for v in value)):
@@ -193,7 +212,7 @@ class WorkItem:
     record: Record
     observed: Signature
     sidecar_path: str
-    saved: bytes | None = None
+    saved: bytes | None = None  # SHA-256 digest of the saved sidecar, never the full document
     blocked: bool = False
     target: str | None = None
     retired: bool = False

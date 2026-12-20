@@ -4,6 +4,7 @@ import "./style.css";
 import { parseRoute, routeURL, followLink } from "./routes.js";
 import { queryScope, queryParams } from "./query.js";
 import { Filters, FilterChips } from "./filters.jsx";
+import { Studio } from "./studio.jsx";
 import { GoogleConnection } from "./google.jsx";
 import { SavedViews, BatchDialog } from "./workspace.jsx";
 function App() {
@@ -203,7 +204,7 @@ function App() {
     return r.status === 204 ? null : r.json();
   }
   async function load() {
-    if (!user) return;
+    if (!user || tab === "Studio") return;
     const sequence = ++loadSequence.current;
     setLoading(true);
     try {
@@ -437,6 +438,7 @@ function App() {
         <h1>PhotoFlow</h1>
         {[
           "Photos",
+          ...(user.role >= 2 ? ["Studio"] : []),
           "Folders",
           "Favorites",
           "Duplicates",
@@ -488,6 +490,15 @@ function App() {
           </button>
         </footer>
       </aside>
+      {tab === "Studio" ? (
+        <main className="studio">
+          {user.role >= 2 ? (
+            <Studio key={user.username} api={api} Thumb={Thumb} admin={user.role >= 3} />
+          ) : (
+            <p>Studio requires library editing access.</p>
+          )}
+        </main>
+      ) : (
       <main>
         <header>
           {user.role >= 3 && <GoogleConnection key={user.username} api={api} />}
@@ -856,7 +867,7 @@ function App() {
                         {d.metadata.title ||
                           d.metadata.people?.join(", ") ||
                           d.metadata.capture_time?.slice(0, 10) ||
-                          "Undated"}
+                          (d.metadata.approximate_date ? "Around " + d.metadata.approximate_date : "Undated")}
                         {d.metadata.favorite ? " ♥" : ""}
                       </div>
                     </a>
@@ -882,6 +893,7 @@ function App() {
           </div>
         )}
       </main>
+      )}
       {batchOpen && (
         <BatchDialog
           api={api}
@@ -916,7 +928,9 @@ function App() {
           <section className="details">
             <h2>{view.resolved.title || view.sources[0].original_filename}</h2>
             <p>{view.resolved.description}</p>
-            <p>{view.resolved.capture_time}</p>
+            <p>{view.resolved.capture_time ||
+              (view.studio?.sha256 === view.file.sha256 && view.studio?.approximate
+                ? "Around " + view.studio.approximate : "")}</p>
             <p>{view.resolved.people?.join(", ")}</p>
             <p>{view.resolved.albums?.join(", ")}</p>
             <p>{view.resolved.place?.join(" → ")}</p>

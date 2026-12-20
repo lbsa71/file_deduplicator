@@ -17,6 +17,7 @@ copied link in another tab. Sign-in preserves the requested destination.
 | URL | View |
 | --- | --- |
 | `/photos` | Timeline |
+| `/studio` | Review undated photos and videos, add people and manage the local archive |
 | `/photos/<record-id>` | A photo or video's viewer; the ID survives filesystem moves |
 | `/folders/photos/2000/09` | An editable root-relative folder path in the URL |
 | `/folders?path=photos%2F2000%2F09` | Supported query-form folder link |
@@ -296,6 +297,83 @@ node apps/web/ui/query-smoke.mjs
 The fixture creates 108 distinct photos and checks original hashes on shutdown.
 The browser exercises Any/All, date/favourite filters, query history, saved-view
 CRUD and a reviewed batch across pagination.
+
+## Review studio
+
+Open **Studio** at `/studio` with an editor or administrator account. The shared
+queue contains undated, indexed photos and videos with a recorded content hash
+and file signature. It excludes Trash and retained duplicates. Scans, catalog
+rebuilds and file notifications ignore temporary extraction directories named
+`.takeout-YYYYMMDDThhmmssZ-partial-*` at the library root. A rebuild drops stale
+catalog entries from those directories without removing any files.
+
+1. Start with **Date clues**. Select a clue to copy it into the date field.
+   **Check suggested dates** lists individual proposals on the current page or
+   selection. Uncheck any that look wrong before saving. Only items with one
+   local clue precise to at least a day qualify. Other items remain available
+   for individual review. Camera, GPS, XMP, folder and filename clues can all be
+   wrong. Import and filesystem times are ignored.
+2. Enter a date like `2017-06-05` or `2017-06-05T14:30`. A year or month such
+   as `2017` or `2017-06` is saved as an estimate. It sorts in the timeline and
+   matches date ranges that contain the whole period. It leaves the exact
+   capture time empty. Use **Reviewed** to refine it later.
+3. Add people and tags. Names come from your library or your typing. Select
+   several thumbnails to apply the same edits to a group. Existing labels are
+   preserved. **Save & next** marks the item reviewed even if its date remains
+   unknown. **Skip** leaves it in the queue.
+4. Use **Possible junk** to check screenshots, saved web assets and AI
+   suggestions. Administrators can archive matching saved-page graphics up to
+   256 × 256 pixels together after checking the list. **Archive** hides items
+   from the timeline. They remain in their folders and can be restored in
+   **Studio → Archive**. Studio never invokes Trash or changes Google Photos.
+
+Use the left and right arrows to browse, **D** for date, **P** for people,
+**K** to save and **A** to archive. Shortcuts stay off while typing.
+PhotoFlow records decisions in portable sidecars. It checks each revision and
+original file signature before saving. An interrupted group keeps completed
+edits and stops at the first failure. Refresh to see what remains.
+
+### Optional OpenAI preview analysis
+
+Studio works without a key. An administrator can enable the separate
+[vision helper](deploy/photoflow-studio.service) on the Linux host after
+installing both updated packages. Keep the web service's network restrictions.
+The helper uses a private Unix socket and has no access to the production
+library path or catalog. Put one `OPENAI_API_KEY=...` line in a root-owned
+`/etc/photoflow-studio.env` file with mode 0600. Keep the key out of the web
+service, browser, repository and shell history.
+
+```sh
+sudo install -m 0644 apps/web/deploy/photoflow-studio.service /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable --now photoflow-studio
+```
+
+Open **Analyze with OpenAI** on one disposable image first. Confirm the
+selection and check the returned classification. Each new analysis costs API
+usage. The helper sends a metadata-free JPEG preview up to 512 pixels on the
+long edge, or one video frame, to the OpenAI Responses API with `store=false`.
+Visible content can still be sensitive. The [OpenAI data controls](https://developers.openai.com/api/docs/guides/your-data)
+describe provider retention. Filenames, saved names and original files stay local.
+The helper requests generic scene tags, visible date stamps, people presence
+and a category. People are named by the reviewer.
+
+Keep the tab open during a batch of up to 16. **Stop** allows the current request
+to finish and prevents further requests. Successful results are cached by file
+hash, rotation and model recipe in the local catalog. Recreating the SQLite
+database discards these suggestions. Confirmed edits survive.
+
+Automatic archiving is opt-in for each analysis. Only high-confidence blank
+frames or screenshots with no detected people or date qualify. Both automatic
+rules protect videos, existing decisions, favorites, album members, labels,
+titles, descriptions and date clues. AI can miss details. Check **Archive**
+for mistakes. Stop the helper with `sudo systemctl disable --now photoflow-studio`
+to disable new analysis.
+
+For a disposable browser check, run `make build-web`, start
+`.venv/bin/python apps/web/tests/query_fixture.py --studio --port 18096`, then
+run `node apps/web/ui/studio-smoke.mjs` in another terminal. This uses synthetic
+media and simulated AI responses. Stop the fixture to verify original hashes.
 
 ## Current limits and remaining specification work
 

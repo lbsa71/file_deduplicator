@@ -6,6 +6,7 @@ import {
 } from "./query.js";
 export const views = {
   Photos: "photos",
+  Studio: "studio",
   Folders: "folders",
   Favorites: "favorites",
   Duplicates: "duplicates",

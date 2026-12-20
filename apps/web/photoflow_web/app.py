@@ -754,6 +754,9 @@ def create_app(root=None, state=None, auth=None, role_resolver=None, static_root
             raise KeyError(ident)
         return json.loads(r[0])
 
+    from .studio import install_studio
+    install_studio(app, library, media, session, revision)
+
     from .google_workers import install_worker_routes
 
     install_worker_routes(

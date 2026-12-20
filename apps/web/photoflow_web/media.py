@@ -25,10 +25,8 @@ class Media:
     def variant(self, record, level):
         if level not in self.levels:
             raise ValueError("Invalid level")
-        if self.library.fs.stat(record["file"]["relative_path"]).to_dict() != record[
-            "file"
-        ].get("fingerprint"):
-            raise ValueError("Source changed; reconcile the library before rendering")
+        signature = self.library.preview_signature(record["file"])
+        record = {**record, "file": {**record["file"], "fingerprint": signature}}
         recipe = (
             "heic-v2"
             if Path(record["file"]["relative_path"]).suffix.lower()
