@@ -5,6 +5,8 @@ from .core import Conflict
 from .jobs import Deferred
 
 ACTIVE = {"queued", "running"}
+RETRYABLE = {"failed", "partial", "cancelled"}
+SAVED_CURSOR_REJECTED = "Google rejected the saved inventory cursor"
 
 
 class GoogleSync:
@@ -119,14 +121,10 @@ class GoogleSync:
                         "remote": manifest["counts"]["remote"],
                     }
             else:
-                value["state"] = (
-                    "expired"
-                    if self.r.now() > job["created"] + 86400
-                    else "preparation_failed"
-                )
+                value["state"] = "preparation_failed"
         return value
 
-    def prepare(self, owner):
+    def prepare(self, owner, *, resume=False):
         self.allowed(owner)
         with self.lock:
             account = self.r.account(owner)
@@ -141,6 +139,23 @@ class GoogleSync:
                 raise ValueError(
                     "This Google account is not enabled for retention sync"
                 )
+            if resume and (
+                not job
+                or job["action"] != "google.sync-prepare"
+                or job["state"] not in RETRYABLE
+            ):
+                raise Conflict("There is no interrupted scan to resume")
+            if resume and self.r.now() < job["created"] + 86400:
+                for name in ("sync:inventory", "sync:local"):
+                    step = self.r.jobs.step(job["id"], name)
+                    if step and step["state"] == "done":
+                        child = self.r.jobs.get(step["result"]["id"])
+                        if child["state"] in RETRYABLE:
+                            self.r.resume(owner, child["id"])
+                result = self.r.jobs.retry(job["id"])
+                if self.r.runner.started:
+                    self.r.runner.wake()
+                return result
             return self.r.runner.enqueue(
                 owner, "google.sync-prepare", {"account": account}, private=True
             )
@@ -158,7 +173,21 @@ class GoogleSync:
             if current["state"] in ACTIVE:
                 raise Deferred("waiting_for_preparation", retry_after=1)
             if current["state"] != "succeeded":
-                raise ValueError("Sync preparation stopped; prepare a fresh review")
+                if (
+                    phase == "inventory"
+                    and current.get("error") == SAVED_CURSOR_REJECTED
+                ):
+                    # A new preparation has its own checkpoints. The stable key
+                    # prevents another fallback if this step is replayed.
+                    self.r.runner.enqueue(
+                        owner,
+                        "google.sync-prepare",
+                        {"account": job["params"]["account"]},
+                        key="sync-fresh:" + job["id"],
+                        private=True,
+                    )
+                    raise ValueError("Saved cursor rejected; started a fresh scan")
+                raise ValueError("Sync preparation stopped; resume the scan")
             return current["result"]
 
         inventory = context.step(

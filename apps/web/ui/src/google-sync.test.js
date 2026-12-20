@@ -35,7 +35,7 @@ test("preparation, recovery and expired reviews have clear distinct actions", ()
   assert.equal(syncPresentation({ state: "expired" }, 1000).action, "prepare");
   assert.equal(
     syncPresentation({ state: "preparation_failed" }, 1000).action,
-    "prepare",
+    "resume",
   );
   assert.equal(
     syncPresentation({ state: "paused" }, 1000).label,

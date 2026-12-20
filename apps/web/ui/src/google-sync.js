@@ -45,8 +45,9 @@ export function syncPresentation(sync, now = Date.now() / 1000) {
     preparation_failed: {
       title: "Preparation stopped",
       description:
-        "Prepare a fresh review. No photos were changed by this preparation.",
-      ...prepare,
+        "Continue from saved pages. If they can’t be resumed, a fresh scan starts automatically.",
+      action: "resume",
+      label: "Resume scan",
     },
     expired: {
       title: "Prepare an updated review",

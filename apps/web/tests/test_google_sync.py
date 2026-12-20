@@ -157,3 +157,67 @@ class GoogleSyncTests(unittest.TestCase):
         self.assertEqual(self.service.sync.status("alice")["state"], "paused")
         self.assertTrue(self.service.sync.status("alice")["paused"])
         self.assertFalse(any(op == "trash" for op, _, _ in self.remote.calls))
+
+    def interrupt_inventory(self):
+        self.configure()
+        self.candidate()
+        enqueue = self.remote.enqueue_once
+        self.page_error = "TRANSPORT"
+
+        def paged(owner, key, operation, value, *args, **kwargs):
+            receipt = enqueue(owner, key, operation, value, *args, **kwargs)
+            if operation == "library-page":
+                if value["cursor"] is None:
+                    receipt["result"].update(next="page-two", complete=False)
+                elif self.page_error:
+                    receipt.update(state="failed", error=self.page_error)
+                else:
+                    receipt["result"]["items"] = []
+                self.remote.jobs[key] = receipt
+            return receipt
+
+        self.remote.enqueue_once = paged
+        job = self.service.sync.prepare("alice")
+        self.assertEqual(self.drain(job["id"])["state"], "partial")
+        return job
+
+    def library_cursors(self):
+        return [
+            value["cursor"]
+            for op, value, _ in self.remote.calls
+            if op == "library-page"
+        ]
+
+    def test_resume_reuses_the_completed_library_page(self):
+        job = self.interrupt_inventory()
+        self.page_error = None
+        resumed = self.service.sync.prepare("alice", resume=True)
+        self.assertEqual(resumed["id"], job["id"])
+        self.assertEqual(self.drain(resumed["id"])["state"], "succeeded")
+        self.assertEqual(self.library_cursors(), [None, "page-two", "page-two"])
+        self.assertEqual(self.service.sync.status("alice")["review"]["trash"], 1)
+        self.assertFalse(any(op == "trash" for op, _, _ in self.remote.calls))
+
+    def test_resume_restarts_once_when_google_rejects_the_saved_cursor(self):
+        job = self.interrupt_inventory()
+        self.page_error = "PROTOCOL"
+        self.service.sync.prepare("alice", resume=True)
+        self.assertEqual(self.drain(job["id"])["state"], "partial")
+        fresh_id = self.service.sync.status("alice")["jobId"]
+        self.assertNotEqual(fresh_id, job["id"])
+        # If Google rejects the cursor even in a new scan, stop for review
+        # instead of restarting forever.
+        self.assertEqual(self.drain(fresh_id)["state"], "partial")
+        self.assertEqual(self.service.sync.status("alice")["jobId"], fresh_id)
+        self.assertEqual(
+            self.library_cursors(), [None, "page-two", "page-two", None, "page-two"]
+        )
+
+    def test_resume_starts_fresh_after_the_checkpoint_expires(self):
+        job = self.interrupt_inventory()
+        self.now += 86401
+        self.page_error = None
+        fresh = self.service.sync.prepare("alice", resume=True)
+        self.assertNotEqual(fresh["id"], job["id"])
+        self.assertEqual(self.drain(fresh["id"])["state"], "succeeded")
+        self.assertEqual(self.library_cursors(), [None, "page-two", None, "page-two"])

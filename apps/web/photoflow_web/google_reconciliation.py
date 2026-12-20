@@ -14,6 +14,7 @@ from pathlib import Path
 from .core import Conflict, atomic, digest, load
 from .google_contracts import JOB_SPECS, photo_key
 from .google_identity import associations
+from .google_sync import GoogleSync, SAVED_CURSOR_REJECTED
 from .jobs import (
     Deferred,
     JobCoordinator,
@@ -76,8 +77,6 @@ class Reconciliation:
             lambda job: authorize(job["owner"]),
             library.available,
         )
-
-        from .google_sync import GoogleSync
 
         self.sync = GoogleSync(self)
 
@@ -383,6 +382,19 @@ class Reconciliation:
                     else "Google outcome is unknown; reconcile the original job before proceeding"
                 )
             if state["state"] != "succeeded":
+                if (
+                    job["action"] == "google.prepare"
+                    and job["attempt"] > 1
+                    and value.get("cursor")
+                    and state.get("error") in {"HTTP", "PROTOCOL", "INPUT", "EXPIRED"}
+                ):
+                    with self.jobs.db() as db:
+                        saved_request = db.execute(
+                            "SELECT 1 FROM worker_requests WHERE job=? AND name=? AND attempt<?",
+                            (job["id"], name, job["attempt"]),
+                        ).fetchone()
+                    if saved_request:
+                        raise ValueError(SAVED_CURSOR_REJECTED)
                 raise ValueError(
                     "Google operation stopped: "
                     + str(state.get("error") or state["state"])
@@ -1008,6 +1020,14 @@ def install_reconciliation_routes(app, library, remote, session, authorize, wake
     def sync_prepare(req: Request):
         return JSONResponse(
             service.sync.prepare(session(req, 3, True)["username"]),
+            status_code=202,
+            headers={"Cache-Control": "no-store"},
+        )
+
+    @app.post("/api/v1/google/sync/resume")
+    def sync_resume(req: Request):
+        return JSONResponse(
+            service.sync.prepare(session(req, 3, True)["username"], resume=True),
             status_code=202,
             headers={"Cache-Control": "no-store"},
         )
