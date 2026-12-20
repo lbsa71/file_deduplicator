@@ -1,0 +1,1901 @@
+{
+  "version": 1,
+  "revision": "422a1a7bca1f5c6137f46d7ce0fec48c11a563fc",
+  "files": [
+    {
+      "path": ".gitignore",
+      "rules": [],
+      "exception": null
+    },
+    {
+      "path": "CONTRIBUTING.md",
+      "rules": [],
+      "exception": null
+    },
+    {
+      "path": "Makefile",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "PLAN.md",
+      "rules": [],
+      "exception": null
+    },
+    {
+      "path": "README.md",
+      "rules": [],
+      "exception": null
+    },
+    {
+      "path": "apps/README.md",
+      "rules": [
+        "guide"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "apps/photoflow/README.md",
+      "rules": [],
+      "exception": null
+    },
+    {
+      "path": "apps/photoflow/deploy/README.md",
+      "rules": [
+        "guide"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "apps/photoflow/deploy/photoflow.service",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "apps/photoflow/deploy/photoflow.timer",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "apps/photoflow/photoflow/README.md",
+      "rules": [
+        "guide"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "apps/photoflow/photoflow/__init__.py",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "apps/photoflow/photoflow/__main__.py",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "apps/photoflow/photoflow/adapters.py",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "apps/photoflow/photoflow/cli.py",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "apps/photoflow/photoflow/content.py",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "apps/photoflow/photoflow/data/README.md",
+      "rules": [
+        "guide"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "apps/photoflow/photoflow/data/countries.json",
+      "rules": [],
+      "exception": null
+    },
+    {
+      "path": "apps/photoflow/photoflow/decisions.py",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "apps/photoflow/photoflow/geocoder.py",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "apps/photoflow/photoflow/metadata.py",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "apps/photoflow/photoflow/metrics.py",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "apps/photoflow/photoflow/model.py",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "apps/photoflow/photoflow/moves.py",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "apps/photoflow/photoflow/places.py",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "apps/photoflow/photoflow/ports.py",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "apps/photoflow/photoflow/runner.py",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "apps/photoflow/photoflow/source_cache.py",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "apps/photoflow/photoflow/stages.py",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "apps/photoflow/photoflow/web_operations.py",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "apps/photoflow/pyproject.toml",
+      "rules": [],
+      "exception": null
+    },
+    {
+      "path": "apps/photoflow/scripts/README.md",
+      "rules": [
+        "guide"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "apps/photoflow/scripts/extract_takeout.py",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "apps/photoflow/tests/README.md",
+      "rules": [
+        "guide"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "apps/photoflow/tests/__init__.py",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "apps/photoflow/tests/fakes.py",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "apps/photoflow/tests/test_cleanup.py",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "apps/photoflow/tests/test_cli.py",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "apps/photoflow/tests/test_contracts.py",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "apps/photoflow/tests/test_favorites.py",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "apps/photoflow/tests/test_incremental.py",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "apps/photoflow/tests/test_metadata_adapter.py",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "apps/photoflow/tests/test_metrics.py",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "apps/photoflow/tests/test_places.py",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "apps/photoflow/tests/test_recovery.py",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "apps/photoflow/tests/test_service.py",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "apps/photoflow/tests/test_storage.py",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "apps/photoflow/tests/test_takeout_extract.py",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "apps/web/README.md",
+      "rules": [],
+      "exception": null
+    },
+    {
+      "path": "apps/web/deploy/README.md",
+      "rules": [
+        "guide"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "apps/web/deploy/nginx-cloudflared.conf",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "apps/web/deploy/nginx.conf",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "apps/web/deploy/photoflow-auth.service",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "apps/web/deploy/photoflow-studio.service",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "apps/web/deploy/photoflow-web.service",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "apps/web/dev.py",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "apps/web/photoflow_web/README.md",
+      "rules": [
+        "guide"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "apps/web/photoflow_web/__init__.py",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "apps/web/photoflow_web/app.py",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "apps/web/photoflow_web/auth_sessions.py",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "apps/web/photoflow_web/broker.py",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "apps/web/photoflow_web/core.py",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "apps/web/photoflow_web/decoder.py",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "apps/web/photoflow_web/frontend.py",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "apps/web/photoflow_web/google_contracts.py",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "apps/web/photoflow_web/google_downloads.py",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "apps/web/photoflow_web/google_identity.py",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "apps/web/photoflow_web/google_jobs.json",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "apps/web/photoflow_web/google_reconciliation.py",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "apps/web/photoflow_web/google_sync.py",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "apps/web/photoflow_web/google_takeout.py",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "apps/web/photoflow_web/google_workers.py",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "apps/web/photoflow_web/heic.py",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "apps/web/photoflow_web/job_context.py",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "apps/web/photoflow_web/jobs.py",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "apps/web/photoflow_web/media.py",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "apps/web/photoflow_web/migrate.py",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "apps/web/photoflow_web/query.py",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "apps/web/photoflow_web/studio.py",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "apps/web/photoflow_web/studio_ai.py",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "apps/web/photoflow_web/watch.py",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "apps/web/photoflow_web/workspace.py",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "apps/web/pyproject.toml",
+      "rules": [],
+      "exception": null
+    },
+    {
+      "path": "apps/web/requirements.lock",
+      "rules": [],
+      "exception": null
+    },
+    {
+      "path": "apps/web/spec/01-product.md",
+      "rules": [],
+      "exception": null
+    },
+    {
+      "path": "apps/web/spec/02-experience.md",
+      "rules": [],
+      "exception": null
+    },
+    {
+      "path": "apps/web/spec/03-storage.md",
+      "rules": [],
+      "exception": null
+    },
+    {
+      "path": "apps/web/spec/04-auth.md",
+      "rules": [],
+      "exception": null
+    },
+    {
+      "path": "apps/web/spec/05-media.md",
+      "rules": [],
+      "exception": null
+    },
+    {
+      "path": "apps/web/spec/06-api.md",
+      "rules": [],
+      "exception": null
+    },
+    {
+      "path": "apps/web/spec/07-jobs.md",
+      "rules": [],
+      "exception": null
+    },
+    {
+      "path": "apps/web/spec/08-delivery.md",
+      "rules": [],
+      "exception": null
+    },
+    {
+      "path": "apps/web/spec/README.md",
+      "rules": [],
+      "exception": null
+    },
+    {
+      "path": "apps/web/spec/adr/0001-visual-querying-and-saved-views.md",
+      "rules": [],
+      "exception": null
+    },
+    {
+      "path": "apps/web/spec/adr/0002-place-hierarchies-and-offline-geocoding.md",
+      "rules": [],
+      "exception": null
+    },
+    {
+      "path": "apps/web/spec/adr/0003-google-photos-reconciliation.md",
+      "rules": [],
+      "exception": null
+    },
+    {
+      "path": "apps/web/spec/adr/0004-desktop-google-worker.md",
+      "rules": [],
+      "exception": null
+    },
+    {
+      "path": "apps/web/spec/adr/0005-google-job-qualification.md",
+      "rules": [],
+      "exception": null
+    },
+    {
+      "path": "apps/web/spec/adr/0006-account-authorized-google-pilots.md",
+      "rules": [],
+      "exception": null
+    },
+    {
+      "path": "apps/web/spec/adr/0007-cleanup-before-publication.md",
+      "rules": [],
+      "exception": null
+    },
+    {
+      "path": "apps/web/spec/adr/0008-reconciliation-manifests.md",
+      "rules": [],
+      "exception": null
+    },
+    {
+      "path": "apps/web/spec/adr/0009-owner-approved-google-retention-sweep.md",
+      "rules": [],
+      "exception": null
+    },
+    {
+      "path": "apps/web/spec/adr/README.md",
+      "rules": [
+        "guide"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "apps/web/tests/README.md",
+      "rules": [
+        "guide"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "apps/web/tests/google_worker_fixture.py",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "apps/web/tests/live_smoke.py",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "apps/web/tests/query_fixture.py",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "apps/web/tests/test_decoder.py",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "apps/web/tests/test_experience.py",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "apps/web/tests/test_google_downloads.py",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "apps/web/tests/test_google_identity.py",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "apps/web/tests/test_google_job_types.py",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "apps/web/tests/test_google_reconciliation.py",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "apps/web/tests/test_google_sync.py",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "apps/web/tests/test_google_takeout_sweep.py",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "apps/web/tests/test_google_workers.py",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "apps/web/tests/test_jobs.py",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "apps/web/tests/test_query.py",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "apps/web/tests/test_sessions.py",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "apps/web/tests/test_studio.py",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "apps/web/tests/test_studio_ai.py",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "apps/web/tests/test_web.py",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "apps/web/tests/test_workspace.py",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "apps/web/ui/README.md",
+      "rules": [
+        "guide"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "apps/web/ui/browser-smoke.mjs",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "apps/web/ui/index.html",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "apps/web/ui/package-lock.json",
+      "rules": [],
+      "exception": null
+    },
+    {
+      "path": "apps/web/ui/package.json",
+      "rules": [],
+      "exception": null
+    },
+    {
+      "path": "apps/web/ui/public-query-smoke.mjs",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "apps/web/ui/query-smoke.mjs",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "apps/web/ui/routing-smoke.mjs",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "apps/web/ui/src/README.md",
+      "rules": [
+        "guide"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "apps/web/ui/src/batch.js",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "apps/web/ui/src/batch.test.js",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "apps/web/ui/src/filters.css",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "apps/web/ui/src/filters.jsx",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "apps/web/ui/src/google-job-console.jsx",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "apps/web/ui/src/google-jobs.js",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "apps/web/ui/src/google-jobs.test.js",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "apps/web/ui/src/google-pairing.js",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "apps/web/ui/src/google-reconciliation.jsx",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "apps/web/ui/src/google-sync.js",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "apps/web/ui/src/google-sync.jsx",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "apps/web/ui/src/google-sync.test.js",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "apps/web/ui/src/google.jsx",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "apps/web/ui/src/main.jsx",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "apps/web/ui/src/query.js",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "apps/web/ui/src/query.test.js",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "apps/web/ui/src/routes.js",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "apps/web/ui/src/routes.test.js",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "apps/web/ui/src/studio.css",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "apps/web/ui/src/studio.js",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "apps/web/ui/src/studio.jsx",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "apps/web/ui/src/studio.test.js",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "apps/web/ui/src/style.css",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "apps/web/ui/src/workspace.jsx",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "apps/web/ui/studio-smoke.mjs",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "packages/README.md",
+      "rules": [
+        "guide"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "packages/google-photos/.gitignore",
+      "rules": [],
+      "exception": null
+    },
+    {
+      "path": "packages/google-photos/LICENSE",
+      "rules": [],
+      "exception": null
+    },
+    {
+      "path": "packages/google-photos/README.md",
+      "rules": [],
+      "exception": null
+    },
+    {
+      "path": "packages/google-photos/THIRD_PARTY_NOTICES.md",
+      "rules": [],
+      "exception": null
+    },
+    {
+      "path": "packages/google-photos/capture-extension/README.md",
+      "rules": [
+        "guide"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "packages/google-photos/capture-extension/background.js",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "packages/google-photos/capture-extension/commands.js",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "packages/google-photos/capture-extension/desktop.js",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "packages/google-photos/capture-extension/diagnostics.js",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "packages/google-photos/capture-extension/manifest.template.json",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "packages/google-photos/capture-extension/page.js",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "packages/google-photos/capture-extension/popup.css",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "packages/google-photos/capture-extension/popup.html",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "packages/google-photos/capture-extension/popup.js",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "packages/google-photos/docs/README.md",
+      "rules": [
+        "guide"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "packages/google-photos/docs/handoffs/2026-10-31-macbook-controller.md",
+      "rules": [],
+      "exception": null
+    },
+    {
+      "path": "packages/google-photos/docs/handoffs/README.md",
+      "rules": [
+        "guide"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "packages/google-photos/docs/production-reconciliation-gap.md",
+      "rules": [],
+      "exception": null
+    },
+    {
+      "path": "packages/google-photos/docs/qualification/2026-10-30-browser-session.md",
+      "rules": [],
+      "exception": null
+    },
+    {
+      "path": "packages/google-photos/docs/qualification/2026-10-31-connection-check.md",
+      "rules": [],
+      "exception": null
+    },
+    {
+      "path": "packages/google-photos/docs/qualification/2026-10-31-framing-correction.md",
+      "rules": [],
+      "exception": null
+    },
+    {
+      "path": "packages/google-photos/docs/qualification/2026-10-31-job-suite.md",
+      "rules": [],
+      "exception": null
+    },
+    {
+      "path": "packages/google-photos/docs/qualification/2026-10-31-live-control-reconciliation.md",
+      "rules": [],
+      "exception": null
+    },
+    {
+      "path": "packages/google-photos/docs/qualification/2026-10-31-live-read-success.md",
+      "rules": [],
+      "exception": null
+    },
+    {
+      "path": "packages/google-photos/docs/qualification/2026-10-31-manifest-workflow.md",
+      "rules": [],
+      "exception": null
+    },
+    {
+      "path": "packages/google-photos/docs/qualification/2026-10-31-production-preparation-validation.md",
+      "rules": [],
+      "exception": null
+    },
+    {
+      "path": "packages/google-photos/docs/qualification/2026-10-31-production-retention-sweep.md",
+      "rules": [],
+      "exception": null
+    },
+    {
+      "path": "packages/google-photos/docs/qualification/2026-10-31-protocol-failure.md",
+      "rules": [],
+      "exception": null
+    },
+    {
+      "path": "packages/google-photos/docs/qualification/2026-10-31-read-diagnostics.md",
+      "rules": [],
+      "exception": null
+    },
+    {
+      "path": "packages/google-photos/docs/qualification/2026-10-31-selected-inspection.md",
+      "rules": [],
+      "exception": null
+    },
+    {
+      "path": "packages/google-photos/docs/qualification/2026-10-31-single-original.md",
+      "rules": [],
+      "exception": null
+    },
+    {
+      "path": "packages/google-photos/docs/qualification/2026-10-31-source-installation.md",
+      "rules": [],
+      "exception": null
+    },
+    {
+      "path": "packages/google-photos/docs/qualification/2026-11-01-eventual-sync.md",
+      "rules": [],
+      "exception": null
+    },
+    {
+      "path": "packages/google-photos/docs/qualification/README.md",
+      "rules": [
+        "guide"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "packages/google-photos/docs/qualification/production-sweep-resume.md",
+      "rules": [],
+      "exception": null
+    },
+    {
+      "path": "packages/google-photos/package-lock.json",
+      "rules": [],
+      "exception": null
+    },
+    {
+      "path": "packages/google-photos/package.json",
+      "rules": [],
+      "exception": null
+    },
+    {
+      "path": "packages/google-photos/src/README.md",
+      "rules": [
+        "guide"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "packages/google-photos/src/browser-journal.js",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "packages/google-photos/src/browser.js",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "packages/google-photos/src/capture.js",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "packages/google-photos/src/client.js",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "packages/google-photos/src/errors.js",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "packages/google-photos/src/executor.js",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "packages/google-photos/src/google-job-handlers.js",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "packages/google-photos/src/http.js",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "packages/google-photos/src/index.js",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "packages/google-photos/src/inspection.js",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "packages/google-photos/src/job-catalog.js",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "packages/google-photos/src/job-diagnostics.js",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "packages/google-photos/src/jobs.js",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "packages/google-photos/src/node.js",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "packages/google-photos/src/page-pairing.js",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "packages/google-photos/src/policy.js",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "packages/google-photos/src/protocol.js",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "packages/google-photos/src/retention-trash.js",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "packages/google-photos/src/toolkit-pilot.js",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "packages/google-photos/src/upload.js",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "packages/google-photos/src/worker-origin.js",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "packages/google-photos/src/worker.js",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "packages/google-photos/test/README.md",
+      "rules": [
+        "guide"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "packages/google-photos/test/browser.test.js",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "packages/google-photos/test/capture.test.js",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "packages/google-photos/test/client.test.js",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "packages/google-photos/test/executor.test.js",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "packages/google-photos/test/extension-commands.test.js",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "packages/google-photos/test/fixtures.js",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "packages/google-photos/test/fixtures/README.md",
+      "rules": [
+        "guide"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "packages/google-photos/test/fixtures/live/README.md",
+      "rules": [],
+      "exception": null
+    },
+    {
+      "path": "packages/google-photos/test/fixtures/live/library-first-page.sanitized.json",
+      "rules": [],
+      "exception": null
+    },
+    {
+      "path": "packages/google-photos/test/fixtures/upstream/EzkLib.json",
+      "rules": [],
+      "exception": null
+    },
+    {
+      "path": "packages/google-photos/test/fixtures/upstream/README.md",
+      "rules": [
+        "guide"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "packages/google-photos/test/fixtures/upstream/VrseUb.json",
+      "rules": [],
+      "exception": null
+    },
+    {
+      "path": "packages/google-photos/test/fixtures/upstream/Z5xsfc.json",
+      "rules": [],
+      "exception": null
+    },
+    {
+      "path": "packages/google-photos/test/fixtures/upstream/fDcn4b.json",
+      "rules": [],
+      "exception": null
+    },
+    {
+      "path": "packages/google-photos/test/fixtures/upstream/lcxiM.json",
+      "rules": [],
+      "exception": null
+    },
+    {
+      "path": "packages/google-photos/test/fixtures/upstream/snAcKc.json",
+      "rules": [],
+      "exception": null
+    },
+    {
+      "path": "packages/google-photos/test/fixtures/upstream/swbisb.json",
+      "rules": [],
+      "exception": null
+    },
+    {
+      "path": "packages/google-photos/test/fixtures/upstream/zy0IHe.json",
+      "rules": [],
+      "exception": null
+    },
+    {
+      "path": "packages/google-photos/test/http.test.js",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "packages/google-photos/test/inspection.test.js",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "packages/google-photos/test/job-contracts.test.js",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "packages/google-photos/test/job-diagnostics.test.js",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "packages/google-photos/test/live-framing.test.js",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "packages/google-photos/test/node.test.js",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "packages/google-photos/test/original-handler.test.js",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "packages/google-photos/test/page-pairing.test.js",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "packages/google-photos/test/policy.test.js",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "packages/google-photos/test/read-evidence.test.js",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "packages/google-photos/test/retention-trash.test.js",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "packages/google-photos/test/toolkit-browser-fixture.js",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "packages/google-photos/test/toolkit-pilot.test.js",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "packages/google-photos/test/toolkit-reads.test.js",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "packages/google-photos/test/upload.test.js",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "packages/google-photos/test/upstream.test.js",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "packages/google-photos/test/worker-origin.test.js",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "packages/google-photos/test/worker.test.js",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "packages/google-photos/tools/README.md",
+      "rules": [
+        "guide"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "packages/google-photos/tools/browser-smoke.mjs",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "packages/google-photos/tools/build-capture.js",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "packages/google-photos/tools/capture.mjs",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "packages/google-photos/tools/sanitize-har.mjs",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "packages/google-photos/tools/source-install-smoke.mjs",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "packages/google-photos/tools/sync-job-contracts.mjs",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "packages/google-photos/tools/worker-smoke.mjs",
+      "rules": [
+        "spec",
+        "adr"
+      ],
+      "exception": "UNREVIEWED"
+    },
+    {
+      "path": "specks-policy.json",
+      "rules": [],
+      "exception": null
+    }
+  ]
+}
