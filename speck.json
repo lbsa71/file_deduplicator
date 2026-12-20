@@ -1,0 +1,20 @@
+{
+  "default": { "provider": "codex", "model": "gpt-6.2-sol" },
+  "parallel": 2,
+  "setup": null,
+  "test": [
+    "sh", "-ec",
+    "(cd apps/photoflow && python3 -m unittest tests.test_favorites tests.test_incremental tests.test_metadata_adapter tests.test_recovery tests.test_service) && node --test 'apps/web/ui/src/{batch,google-sync,query,routes,studio}.test.js' 'packages/google-photos/test/{capture,executor,job-contracts,original-handler,page-pairing,policy,read-evidence,retention-trash,toolkit-pilot,toolkit-reads,upload,worker-origin}.test.js'"
+  ],
+  "testNonUnit": [
+    "make", "test", "test-web", "test-google-photos", "PYTHON=$(CURDIR)/.venv/bin/python"
+  ],
+  "routes": {
+    "rate-tests": { "provider": "codex", "model": "gpt-6-luna" },
+    "rate-tests-retry": { "provider": "codex", "model": "gpt-6.2-sol" },
+    "rate-metadata": { "provider": "codex", "model": "gpt-6-luna" },
+    "rate-metadata-retry": { "provider": "codex", "model": "gpt-6.2-sol" },
+    "rate-contract-retry": { "provider": "codex", "model": "gpt-6.3-astra" },
+    "rate-behavior-retry": { "provider": "codex", "model": "gpt-6.3-astra" }
+  }
+}
