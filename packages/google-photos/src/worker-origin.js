@@ -1,17 +1,23 @@
+// @spec SPEC-001#REQ-001 @adr ADR-001#DEC-001
 export const DEFAULT_WORKER_ORIGIN = "https://photos.lbsa71.net";
 
+// @spec SPEC-001#REQ-002 @adr ADR-001#DEC-002
 export async function readWorkerOrigin(storage, fallback) {
   const saved = (await storage.get("workerOriginPreference"))
     .workerOriginPreference;
+  // @spec SPEC-001#REQ-002 @adr ADR-001#DEC-001
   return workerOrigin(saved ?? fallback);
 }
 
+// @spec SPEC-001#REQ-003 @adr ADR-001#DEC-001
 export async function saveWorkerOrigin(storage, value) {
   const origin = workerOrigin(value);
+  // @spec SPEC-001#REQ-003 @adr ADR-001#DEC-002
   await storage.set({ workerOriginPreference: origin });
   return origin;
 }
 
+// @spec SPEC-001#REQ-001 @adr ADR-001#DEC-001
 export function workerOrigin(value = DEFAULT_WORKER_ORIGIN) {
   if (typeof value !== "string" || !value)
     throw new Error("Invalid PhotoFlow endpoint");

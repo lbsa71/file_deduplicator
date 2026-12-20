@@ -1552,11 +1552,8 @@
     },
     {
       "path": "packages/google-photos/src/worker-origin.js",
-      "rules": [
-        "spec",
-        "adr"
-      ],
-      "exception": "UNREVIEWED"
+      "rules": [],
+      "exception": null
     },
     {
       "path": "packages/google-photos/src/worker.js",
@@ -1815,11 +1812,8 @@
     },
     {
       "path": "packages/google-photos/test/worker-origin.test.js",
-      "rules": [
-        "spec",
-        "adr"
-      ],
-      "exception": "UNREVIEWED"
+      "rules": [],
+      "exception": null
     },
     {
       "path": "packages/google-photos/test/worker.test.js",
