@@ -19,6 +19,8 @@ Only uppercase requirement keywords carry the meanings in
    `https://localhost:8099`. The worker still has its production credentials.
 3. An invalid edit leaves the previous preference intact. A malformed stored
    origin or failed storage read surfaces an error even with a usable fallback.
+4. Save an undefined endpoint. The single preference update contains the
+   production origin. The save returns that same origin after storage succeeds.
 
 ### Functional Requirements
 
