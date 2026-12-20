@@ -1,0 +1,324 @@
+{
+  "version": 1,
+  "rules": [
+    {
+      "path": "Makefile",
+      "role": "source"
+    },
+    {
+      "suffix": ".css",
+      "role": "source"
+    },
+    {
+      "suffix": ".html",
+      "role": "source"
+    },
+    {
+      "path": "packages/google-photos/LICENSE",
+      "role": "docs"
+    },
+    {
+      "path": "packages/google-photos/test/fixtures/",
+      "role": "asset"
+    },
+    {
+      "path": "apps/photoflow/photoflow/data/countries.json",
+      "role": "asset"
+    },
+    {
+      "suffix": ".conf",
+      "role": "config",
+      "trace": true
+    },
+    {
+      "suffix": ".service",
+      "role": "config",
+      "trace": true
+    },
+    {
+      "suffix": ".timer",
+      "role": "config",
+      "trace": true
+    },
+    {
+      "path": "apps/web/photoflow_web/google_jobs.json",
+      "role": "config",
+      "trace": true
+    },
+    {
+      "path": "packages/google-photos/capture-extension/manifest.template.json",
+      "role": "config",
+      "trace": true
+    },
+    {
+      "path": "apps/photoflow/tests/test_cleanup.py",
+      "role": "non-unit",
+      "reason": "Exercises the local filesystem in a temporary directory.",
+      "provenance": "Reviewed apps/photoflow/tests/test_cleanup.py at be083a1"
+    },
+    {
+      "path": "apps/photoflow/tests/test_cli.py",
+      "role": "non-unit",
+      "reason": "Exercises the local filesystem in a temporary directory.",
+      "provenance": "Reviewed apps/photoflow/tests/test_cli.py at be083a1"
+    },
+    {
+      "path": "apps/photoflow/tests/test_contracts.py",
+      "role": "non-unit",
+      "reason": "Exercises the local filesystem in a temporary directory.",
+      "provenance": "Reviewed apps/photoflow/tests/test_contracts.py at be083a1"
+    },
+    {
+      "path": "apps/photoflow/tests/test_metrics.py",
+      "role": "non-unit",
+      "reason": "Exercises the local filesystem in a temporary directory.",
+      "provenance": "Reviewed apps/photoflow/tests/test_metrics.py at be083a1"
+    },
+    {
+      "path": "apps/photoflow/tests/test_places.py",
+      "role": "non-unit",
+      "reason": "Exercises the local filesystem in a temporary directory.",
+      "provenance": "Reviewed apps/photoflow/tests/test_places.py at be083a1"
+    },
+    {
+      "path": "apps/photoflow/tests/test_storage.py",
+      "role": "non-unit",
+      "reason": "Exercises the local filesystem in a temporary directory.",
+      "provenance": "Reviewed apps/photoflow/tests/test_storage.py at be083a1"
+    },
+    {
+      "path": "apps/photoflow/tests/test_takeout_extract.py",
+      "role": "non-unit",
+      "reason": "Exercises the local filesystem in a temporary directory.",
+      "provenance": "Reviewed apps/photoflow/tests/test_takeout_extract.py at be083a1"
+    },
+    {
+      "path": "apps/web/tests/google_worker_fixture.py",
+      "role": "non-unit",
+      "reason": "Starts a worker fixture with a temporary library.",
+      "provenance": "Reviewed apps/web/tests/google_worker_fixture.py at be083a1"
+    },
+    {
+      "path": "apps/web/tests/live_smoke.py",
+      "role": "non-unit",
+      "reason": "Writes a scratch library and uses a real PAM account.",
+      "provenance": "Reviewed apps/web/tests/live_smoke.py at be083a1"
+    },
+    {
+      "path": "apps/web/tests/query_fixture.py",
+      "role": "non-unit",
+      "reason": "Serves a temporary photo library over HTTPS.",
+      "provenance": "Reviewed apps/web/tests/query_fixture.py at be083a1"
+    },
+    {
+      "path": "apps/web/tests/test_decoder.py",
+      "role": "non-unit",
+      "reason": "Runs decoder subprocesses on macOS.",
+      "provenance": "Reviewed apps/web/tests/test_decoder.py at be083a1"
+    },
+    {
+      "path": "apps/web/tests/test_experience.py",
+      "role": "non-unit",
+      "reason": "Uses a temporary directory for library or service state.",
+      "provenance": "Reviewed apps/web/tests/test_experience.py at be083a1"
+    },
+    {
+      "path": "apps/web/tests/test_google_downloads.py",
+      "role": "non-unit",
+      "reason": "Uses a temporary directory for library or service state.",
+      "provenance": "Reviewed apps/web/tests/test_google_downloads.py at be083a1"
+    },
+    {
+      "path": "apps/web/tests/test_google_identity.py",
+      "role": "non-unit",
+      "reason": "Uses a temporary directory for library or service state.",
+      "provenance": "Reviewed apps/web/tests/test_google_identity.py at be083a1"
+    },
+    {
+      "path": "apps/web/tests/test_google_job_types.py",
+      "role": "non-unit",
+      "reason": "Uses a temporary directory for library or service state.",
+      "provenance": "Reviewed apps/web/tests/test_google_job_types.py at be083a1"
+    },
+    {
+      "path": "apps/web/tests/test_google_reconciliation.py",
+      "role": "non-unit",
+      "reason": "Uses a temporary directory for library or service state.",
+      "provenance": "Reviewed apps/web/tests/test_google_reconciliation.py at be083a1"
+    },
+    {
+      "path": "apps/web/tests/test_google_sync.py",
+      "role": "non-unit",
+      "reason": "Uses the Takeout sweep fixture with a disk-backed library.",
+      "provenance": "Reviewed apps/web/tests/test_google_sync.py at be083a1"
+    },
+    {
+      "path": "apps/web/tests/test_google_takeout_sweep.py",
+      "role": "non-unit",
+      "reason": "Writes a Takeout document to a fixture library.",
+      "provenance": "Reviewed apps/web/tests/test_google_takeout_sweep.py at be083a1"
+    },
+    {
+      "path": "apps/web/tests/test_google_workers.py",
+      "role": "non-unit",
+      "reason": "Uses a temporary directory for library or service state.",
+      "provenance": "Reviewed apps/web/tests/test_google_workers.py at be083a1"
+    },
+    {
+      "path": "apps/web/tests/test_jobs.py",
+      "role": "non-unit",
+      "reason": "Uses a temporary directory for library or service state.",
+      "provenance": "Reviewed apps/web/tests/test_jobs.py at be083a1"
+    },
+    {
+      "path": "apps/web/tests/test_query.py",
+      "role": "non-unit",
+      "reason": "Uses a temporary directory for library or service state.",
+      "provenance": "Reviewed apps/web/tests/test_query.py at be083a1"
+    },
+    {
+      "path": "apps/web/tests/test_sessions.py",
+      "role": "non-unit",
+      "reason": "Uses a temporary directory for library or service state.",
+      "provenance": "Reviewed apps/web/tests/test_sessions.py at be083a1"
+    },
+    {
+      "path": "apps/web/tests/test_studio.py",
+      "role": "non-unit",
+      "reason": "Uses a temporary directory for library or service state.",
+      "provenance": "Reviewed apps/web/tests/test_studio.py at be083a1"
+    },
+    {
+      "path": "apps/web/tests/test_studio_ai.py",
+      "role": "non-unit",
+      "reason": "Includes integration with the FastAPI test client and its event loop.",
+      "provenance": "Reviewed apps/web/tests/test_studio_ai.py at be083a1"
+    },
+    {
+      "path": "apps/web/tests/test_web.py",
+      "role": "non-unit",
+      "reason": "Uses a temporary directory for library or service state.",
+      "provenance": "Reviewed apps/web/tests/test_web.py at be083a1"
+    },
+    {
+      "path": "apps/web/tests/test_workspace.py",
+      "role": "non-unit",
+      "reason": "Uses a temporary directory for library or service state.",
+      "provenance": "Reviewed apps/web/tests/test_workspace.py at be083a1"
+    },
+    {
+      "path": "apps/web/ui/src/google-jobs.test.js",
+      "role": "non-unit",
+      "reason": "Invokes pilotSuite without a supplied timestamp in the missing-target case.",
+      "provenance": "Reviewed apps/web/ui/src/google-jobs.test.js at be083a1"
+    },
+    {
+      "path": "packages/google-photos/test/browser.test.js",
+      "role": "non-unit",
+      "reason": "Uses the wall clock for scope expiry.",
+      "provenance": "Reviewed packages/google-photos/test/browser.test.js at be083a1"
+    },
+    {
+      "path": "packages/google-photos/test/client.test.js",
+      "role": "non-unit",
+      "reason": "Completing album inventories reads the default clock.",
+      "provenance": "Reviewed packages/google-photos/test/client.test.js at be083a1"
+    },
+    {
+      "path": "packages/google-photos/test/extension-commands.test.js",
+      "role": "non-unit",
+      "reason": "Waits on real event-loop timers.",
+      "provenance": "Reviewed packages/google-photos/test/extension-commands.test.js at be083a1"
+    },
+    {
+      "path": "packages/google-photos/test/http.test.js",
+      "role": "non-unit",
+      "reason": "The transport starts its real timeout timer around a fake request.",
+      "provenance": "Reviewed packages/google-photos/test/http.test.js at be083a1"
+    },
+    {
+      "path": "packages/google-photos/test/inspection.test.js",
+      "role": "non-unit",
+      "reason": "Album enumeration reads the default client clock.",
+      "provenance": "Reviewed packages/google-photos/test/inspection.test.js at be083a1"
+    },
+    {
+      "path": "packages/google-photos/test/job-diagnostics.test.js",
+      "role": "non-unit",
+      "reason": "Records events using the default clock.",
+      "provenance": "Reviewed packages/google-photos/test/job-diagnostics.test.js at be083a1"
+    },
+    {
+      "path": "packages/google-photos/test/live-framing.test.js",
+      "role": "non-unit",
+      "reason": "Reads a saved library response from disk.",
+      "provenance": "Reviewed packages/google-photos/test/live-framing.test.js at be083a1"
+    },
+    {
+      "path": "packages/google-photos/test/node.test.js",
+      "role": "non-unit",
+      "reason": "Uses temporary files and the journal adapter.",
+      "provenance": "Reviewed packages/google-photos/test/node.test.js at be083a1"
+    },
+    {
+      "path": "packages/google-photos/test/upstream.test.js",
+      "role": "non-unit",
+      "reason": "Reads captured fixtures from disk.",
+      "provenance": "Reviewed packages/google-photos/test/upstream.test.js at be083a1"
+    },
+    {
+      "path": "packages/google-photos/test/worker.test.js",
+      "role": "non-unit",
+      "reason": "Runs worker diagnostics with the default clock.",
+      "provenance": "Reviewed packages/google-photos/test/worker.test.js at be083a1"
+    },
+    {
+      "path": "apps/web/ui/browser-smoke.mjs",
+      "role": "non-unit",
+      "reason": "Runs browser checks through Playwright.",
+      "provenance": "Reviewed apps/web/ui/browser-smoke.mjs at be083a1"
+    },
+    {
+      "path": "apps/web/ui/public-query-smoke.mjs",
+      "role": "non-unit",
+      "reason": "Runs browser checks through Playwright.",
+      "provenance": "Reviewed apps/web/ui/public-query-smoke.mjs at be083a1"
+    },
+    {
+      "path": "apps/web/ui/query-smoke.mjs",
+      "role": "non-unit",
+      "reason": "Runs browser checks through Playwright.",
+      "provenance": "Reviewed apps/web/ui/query-smoke.mjs at be083a1"
+    },
+    {
+      "path": "apps/web/ui/routing-smoke.mjs",
+      "role": "non-unit",
+      "reason": "Runs browser checks through Playwright.",
+      "provenance": "Reviewed apps/web/ui/routing-smoke.mjs at be083a1"
+    },
+    {
+      "path": "apps/web/ui/studio-smoke.mjs",
+      "role": "non-unit",
+      "reason": "Runs browser checks through Playwright.",
+      "provenance": "Reviewed apps/web/ui/studio-smoke.mjs at be083a1"
+    },
+    {
+      "path": "packages/google-photos/tools/browser-smoke.mjs",
+      "role": "non-unit",
+      "reason": "Runs browser checks through Playwright.",
+      "provenance": "Reviewed packages/google-photos/tools/browser-smoke.mjs at be083a1"
+    },
+    {
+      "path": "packages/google-photos/tools/source-install-smoke.mjs",
+      "role": "non-unit",
+      "reason": "Runs browser checks through Playwright.",
+      "provenance": "Reviewed packages/google-photos/tools/source-install-smoke.mjs at be083a1"
+    },
+    {
+      "path": "packages/google-photos/tools/worker-smoke.mjs",
+      "role": "non-unit",
+      "reason": "Runs browser checks through Playwright.",
+      "provenance": "Reviewed packages/google-photos/tools/worker-smoke.mjs at be083a1"
+    }
+  ]
+}
