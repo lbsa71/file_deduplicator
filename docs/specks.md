@@ -67,3 +67,16 @@ All hashes below are SHA-256 over full files at
 | `packages/google-photos/capture-extension/popup.js` | 12–20, 46–55, 100–103 | `17626d1225b19517f74c93979d2689ce5294fdf8eaccd44d2475171cf3001221` |
 | `packages/google-photos/src/worker-origin.js` | 1–31 | `294b5e92d97ff3627eb94d83a9190c6be721040f90abd9c1831d7dae394c614f` |
 | `packages/google-photos/test/worker-origin.test.js` | 1–57 | `5a42e8efd4100d6eb917b60b641067114b410d1d1fba40dbb56af1737ad2ab00` |
+
+## Endpoint review correction
+
+The first review in `be165d9` found two missing local decision references.
+The clarification in `e094522` records why validation and storage both apply.
+The correction is confined to evidence for existing behavior.
+
+1. Cite both decisions alongside the persistence and completion tests.
+   Keep the implementation and assertions unchanged.
+2. Run the endpoint tests and commit the citations. Their new span ID
+   depends on those exact bytes.
+3. Replace the stale test claim, review both files as one group and require
+   a passing strict check for each file.

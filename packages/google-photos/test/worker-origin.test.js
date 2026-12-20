@@ -7,7 +7,7 @@ import {
   saveWorkerOrigin,
 } from "../src/worker-origin.js";
 
-// @spec SPEC-001#REQ-002 @spec SPEC-001#REQ-003 @adr ADR-001#DEC-002
+// @spec SPEC-001#REQ-001 @spec SPEC-001#REQ-002 @spec SPEC-001#REQ-003 @adr ADR-001#DEC-001 @adr ADR-001#DEC-002
 test("the endpoint preference survives failed pairing and does not change paired credentials", async () => {
   const data = {
     googleWorker: { origin: DEFAULT_WORKER_ORIGIN, token: "private" },
@@ -76,7 +76,7 @@ test("worker endpoints accept HTTPS origins, including loopback, without URL sec
   }
 });
 
-// @spec SPEC-001#REQ-002 @adr ADR-001#DEC-001 @adr ADR-001#DEC-002
+// @spec SPEC-001#REQ-001 @spec SPEC-001#REQ-002 @adr ADR-001#DEC-001 @adr ADR-001#DEC-002
 test("read only the preference and validate the first available origin", async () => {
   const fallback = "https://Backup.Example:443/";
   for (const [entry, supplied, expected] of [
@@ -101,7 +101,7 @@ test("read only the preference and validate the first available origin", async (
   }
 });
 
-// @spec SPEC-001#REQ-002 @adr ADR-001#DEC-001 @adr ADR-001#DEC-002
+// @spec SPEC-001#REQ-001 @spec SPEC-001#REQ-002 @adr ADR-001#DEC-001 @adr ADR-001#DEC-002
 test("storage and validation errors cannot silently switch the server", async () => {
   const failure = new Error("read failed");
   for (const [entry, fallback] of [
@@ -127,7 +127,7 @@ test("storage and validation errors cannot silently switch the server", async ()
   }
 });
 
-// @spec SPEC-001#REQ-003 @adr ADR-001#DEC-001 @adr ADR-001#DEC-002
+// @spec SPEC-001#REQ-001 @spec SPEC-001#REQ-003 @adr ADR-001#DEC-001 @adr ADR-001#DEC-002
 test("save validates before writing and reports a storage failure once", async () => {
   const failure = new Error("save failed");
   const calls = [];
@@ -148,7 +148,7 @@ test("save validates before writing and reports a storage failure once", async (
   ]);
 });
 
-// @spec SPEC-001#REQ-003 @adr ADR-001#DEC-002
+// @spec SPEC-001#REQ-001 @spec SPEC-001#REQ-003 @adr ADR-001#DEC-001 @adr ADR-001#DEC-002
 test("save resolves only after the single preference update completes", async () => {
   let release;
   const gate = new Promise((resolve) => {
