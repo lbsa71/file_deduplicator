@@ -59,7 +59,7 @@ class ContentTests(unittest.TestCase):
         self.assertEqual(opened, ["a.jpg"])
         self.assertNotEqual(before, self.fs.stat("a.jpg"))
 
-    # @spec SPEC-002#REQ-003 @adr ADR-002#DEC-001 @adr ADR-002#DEC-002
+    # @spec SPEC-002#REQ-003 @adr ADR-002#DEC-002
     def test_full_comparison_checks_content_and_unequal_lengths(self):
         prefix = b"a" * (1024**2)
         for left, right, equal in (
@@ -74,7 +74,7 @@ class ContentTests(unittest.TestCase):
                 self.fs.put("right.jpg", right)
                 self.assertIs(same_bytes(self.fs, "left.jpg", "right.jpg"), equal)
 
-    # @spec SPEC-002#REQ-003 @adr ADR-002#DEC-001 @adr ADR-002#DEC-002
+    # @spec SPEC-002#REQ-004 @adr ADR-002#DEC-001
     def test_change_on_either_side_fails_even_on_a_difference(self):
         for stale in ("left.jpg", "right.jpg"):
             for right in (b"left", b"other"):

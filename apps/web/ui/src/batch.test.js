@@ -223,6 +223,12 @@ test("generic identifiers remain subject to the label presence check before forw
     action: "metadata",
     custom: { tags: ["Trip"] },
   });
+  assert.deepEqual(
+    batchOperation({ ...draft, mode: "action", value: "Trip" }),
+    {
+      action: { tags: ["Trip"] },
+    },
+  );
   assert.deepEqual(batchOperation({ action: "custom" }), { action: "custom" });
   assert.deepEqual(batchOperation({ action: "favorite", value: "custom" }), {
     action: "metadata",

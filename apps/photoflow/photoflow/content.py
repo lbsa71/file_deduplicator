@@ -33,14 +33,14 @@ def fingerprint(fs, path, expected=None):
     return full.hexdigest(), hashlib.sha256(prefix).hexdigest()
 
 
-# @spec SPEC-002#REQ-003 @adr ADR-002#DEC-001 @adr ADR-002#DEC-002
+# @spec SPEC-002#REQ-003 @spec SPEC-002#REQ-004 @adr ADR-002#DEC-001 @adr ADR-002#DEC-002
 def same_bytes(fs, left, right):
     before_left, before_right = fs.stat(left), fs.stat(right)
     with fs.open_binary(left) as a, fs.open_binary(right) as b:
         # @spec SPEC-002#REQ-003 @adr ADR-002#DEC-002
         result = all(x == y for x, y in zip_longest(
             iter(lambda: a.read(BLOCK), b''), iter(lambda: b.read(BLOCK), b'')))
-    # @spec SPEC-002#REQ-003 @adr ADR-002#DEC-001
+    # @spec SPEC-002#REQ-004 @adr ADR-002#DEC-001
     stable(fs, left, before_left)
     stable(fs, right, before_right)
     return result

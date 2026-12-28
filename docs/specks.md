@@ -102,3 +102,7 @@ check and binary mode. The endpoint save returns the value just persisted.
 To close the remaining review findings, cite that return, assert empty
 adapter call logs, and exercise the form serializer's generic branches
 as well as its supported input cases.
+
+Review the byte result and the stability veto as separate promises. Verify
+that a parser error preserves its identity. Characterize the computed-key
+collision as an unsupported input handled by the existing server validator.
