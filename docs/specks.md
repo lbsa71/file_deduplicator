@@ -190,3 +190,12 @@ same-inode paths on different devices and multiple valid intents. Keep the
 filesystem fake for unit checks and the storage adapter suite for atomic file
 publication. The baseline report lists remaining original paths and the
 unfiltered strict report includes all tracked paths added during adoption.
+
+## Replay and review evidence
+
+Verify the move journal with explicit port calls for invalid paths, same-path
+relinks, source-only recovery, destination changes, device mismatches and
+multiple completed intents. The empty test package marker remains a tool
+limit while the reviewer treats its pinned text as unavailable. Use the existing storage checks for the real
+atomic write adapter. Keep comparison, cache, saved-route and endpoint
+fixtures focused on what their helpers return or call.

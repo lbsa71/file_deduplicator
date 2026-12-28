@@ -183,13 +183,21 @@ class ContentTests(unittest.TestCase):
             with Stream(path) as stream:
                 yield stream
 
-        fs.put("left.jpg", b"a" * (2 * 1024**2))
-        fs.put("right.jpg", b"b" + b"a" * (2 * 1024**2 - 1))
+        block = 1024**2
         fs.stat = observe_stat
         fs.open_binary = open_stream
-        self.assertFalse(same_bytes(fs, "left.jpg", "right.jpg"))
-        self.assertEqual(reads, [("left.jpg", 1024**2), ("right.jpg", 1024**2)])
-        self.assertEqual(checks, ["left.jpg", "right.jpg", "left.jpg", "right.jpg"])
+        for unequal_block in (0, 1):
+            with self.subTest(unequal_block=unequal_block):
+                reads.clear()
+                checks.clear()
+                fs.put("left.jpg", b"a" * (3 * block))
+                position = unequal_block * block
+                fs.put("right.jpg", b"a" * position + b"b" + b"a" * (3 * block - position - 1))
+                self.assertFalse(same_bytes(fs, "left.jpg", "right.jpg"))
+                self.assertEqual(
+                    reads, [("left.jpg", block), ("right.jpg", block)] * (unequal_block + 1)
+                )
+                self.assertEqual(checks, ["left.jpg", "right.jpg", "left.jpg", "right.jpg"])
 
     # @spec SPEC-002#REQ-004 @adr ADR-002#DEC-001
     def test_change_between_stream_opens_rejects_both_equal_and_unequal_matches(self):

@@ -125,7 +125,7 @@ test("a sender URL parser failure propagates before tab lookup", async (t) => {
 });
 
 // @spec SPEC-004#REQ-001 @spec SPEC-004#REQ-002 @spec SPEC-004#REQ-003 @adr ADR-004#DEC-001 @adr ADR-004#DEC-002
-test("production pairing accepts a well-formed maximum-length account identifier", async () => {
+test("production sender on default HTTPS port :443 pairs with a maximum-length account identifier", async () => {
   const account = "a".repeat(4096);
   const code = "_x-".repeat(14) + "0";
   const { ports, calls } = harness();

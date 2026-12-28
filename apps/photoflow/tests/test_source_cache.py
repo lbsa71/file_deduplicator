@@ -74,7 +74,7 @@ class SourceCacheTests(unittest.TestCase):
         shard = self.shard(self.source)
         for changes in (
             {"sha256": "a" * 63}, {"sha256": "A" * 64}, {"sha256": None},
-            {"document": []}, {"document": {"unknown": 42}},
+            {"document": []},
             {"document": {"unknown": float("nan")}}, {"key": "wrong"},
         ):
             with self.subTest(changes=changes):
@@ -84,6 +84,27 @@ class SourceCacheTests(unittest.TestCase):
                 self.assertIsNone(cache.get(self.source, self.signature))
                 self.assertEqual(len(self.summary.warnings), 1)
                 self.assertIn(self.source, self.summary.warnings[0])
+
+    # @spec SPEC-005#REQ-002 @adr ADR-005#DEC-002
+    def test_document_edit_requires_recomputing_checksum(self):
+        shard = self.shard(self.source)
+        payload = self.payload()
+        entry = payload["entries"][self.source]
+        original_checksum = entry["key"]
+        entry["document"] = {"unknown": 42}
+        updated_checksum = input_key([entry["sha256"], entry["document"]])
+        self.assertNotEqual(original_checksum, updated_checksum)
+        self.fs.put(shard, encoded(payload))
+        self.assertIsNone(self.cache.get(self.source, self.signature))
+        self.assertEqual(len(self.summary.warnings), 1)
+
+        entry["key"] = updated_checksum
+        self.fs.put(shard, encoded(payload))
+        fresh = SourceCache(self.fs, "test-library", self.summary)
+        self.assertEqual(fresh.get(self.source, self.signature), {
+            "sha256": self.value["sha256"], "document": {"unknown": 42},
+        })
+        self.assertEqual(len(self.summary.warnings), 1)
 
     # @spec SPEC-005#REQ-003 @adr ADR-005#DEC-001 @adr ADR-005#DEC-003
     def test_unchanged_shard_is_untouched_and_later_write_continues_after_failure(self):

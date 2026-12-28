@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { batchOperation, routeFromScope } from "./batch.js";
 import { queryScope, normalizeFilters } from "./query.js";
-import { parseRoute, routeURL } from "./routes.js";
+import { followLink, parseRoute, routeURL } from "./routes.js";
 
 // @spec SPEC-003#REQ-001 @adr ADR-003#DEC-001
 test("label operations preserve names containing commas and separate reset from clear", () => {
@@ -264,4 +264,24 @@ test("place hierarchy uses the same label replace and reset payloads", () => {
     action: "metadata",
     reset: ["place"],
   });
+});
+
+// @spec SPEC-003#REQ-003 @adr ADR-003#DEC-002
+test("opening an unfiltered saved view replaces filters from the current route", () => {
+  let active = parseRoute("/photos?person=Ellen&favorite=yes&offset=100");
+  assert.deepEqual(active.filters, { people: ["Ellen"], favorite: "yes" });
+  const href = routeURL(routeFromScope({ filters: {} }));
+  const event = {
+    button: 0,
+    currentTarget: { getAttribute: () => href },
+    preventDefault() {
+      this.defaultPrevented = true;
+    },
+  };
+  followLink(event, (destination) => {
+    active = parseRoute(destination);
+  });
+  assert.equal(event.defaultPrevented, true);
+  assert.deepEqual(active.filters, {});
+  assert.equal(active.offset, 0);
 });

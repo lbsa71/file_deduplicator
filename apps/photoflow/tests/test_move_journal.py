@@ -1,5 +1,6 @@
 """Exercise journal order and conflict handling with in-memory storage."""
 
+from dataclasses import replace
 from hashlib import sha256
 import json
 import unittest
@@ -11,6 +12,7 @@ from tests.fakes import FakeIds, MemoryFS
 
 
 class MoveJournalTests(unittest.TestCase):
+    # @spec SPEC-006#REQ-001 @spec SPEC-006#REQ-002 @spec SPEC-006#REQ-003 @adr ADR-006#DEC-001 @adr ADR-006#DEC-002 @adr ADR-006#DEC-003
     def setUp(self):
         self.fs = MemoryFS()
         self.source = "inbox/a.jpg"
@@ -27,9 +29,11 @@ class MoveJournalTests(unittest.TestCase):
         self.record.file["sha256"] = sha256(b"photo").hexdigest()
         self.journal = MoveJournal(self.fs, FakeIds(), self.library)
 
+    # @spec SPEC-006#REQ-001 @adr ADR-006#DEC-001
     def prepare(self):
         return self.journal.prepare(self.record, self.source, self.target, self.old)
 
+    # @spec SPEC-006#REQ-001 @spec SPEC-006#REQ-002 @adr ADR-006#DEC-001 @adr ADR-006#DEC-002
     def interrupt(self):
         with patch.object(self.fs, "move_no_replace", side_effect=OSError("interrupted")):
             with self.assertRaisesRegex(OSError, "interrupted"):
@@ -98,6 +102,8 @@ class MoveJournalTests(unittest.TestCase):
         self.assertEqual(self.fs.data[self.target], b"photo")
         published = json.loads(self.fs.data[self.new])
         self.assertEqual(published["record_id"], intended["record_id"])
+        self.assertEqual(published["file"]["relative_path"], self.target)
+        self.assertEqual(published["file"]["fingerprint"], self.fs.stat(self.target).to_dict())
         self.assertEqual(published["history"], intended["history"])
         self.assertEqual(sum(event["type"] == "moved" for event in published["history"]),
                          sum(event["type"] == "moved" for event in intended["history"]))
@@ -155,6 +161,14 @@ class MoveJournalTests(unittest.TestCase):
             self.journal.prepare(self.before, self.source, self.source, self.old)
         self.assertEqual(self.fs.data, before)
         self.fs.put(self.old, self.before.to_bytes())
+        def observe_relink(operation, destination):
+            if operation == "write" and destination == self.old:
+                intent, = self.fs.list_files(PENDING)
+                payload = json.loads(self.fs.data[intent])
+                self.assertEqual(payload["source"], self.source)
+                self.assertEqual(payload["target"], self.source)
+
+        self.fs.fail_on = observe_relink
         result = self.journal.prepare(self.before, self.source, self.source, self.old)
         self.assertEqual(self.fs.data[self.source], b"photo")
         self.assertEqual(self.fs.data[self.old], result.to_bytes())
@@ -215,3 +229,88 @@ class MoveJournalTests(unittest.TestCase):
                 self.assertEqual(self.fs.data[self.target], b"photo")
                 self.assertFalse(self.fs.exists(self.old))
                 self.assertEqual(self.journal.recover(), 0)
+
+    # @spec SPEC-006#REQ-001 @adr ADR-006#DEC-001
+    def test_invalid_source_or_destination_path_prevents_any_write(self):
+        for source, target in (
+            ("../outside.jpg", self.target),
+            (self.source, "../outside.jpg"),
+        ):
+            with self.subTest(source=source, target=target):
+                with patch.object(self.fs, "atomic_write", wraps=self.fs.atomic_write) as write:
+                    with self.assertRaises(ValueError):
+                        self.journal.prepare(self.record, source, target, self.old)
+                write.assert_not_called()
+                self.assertEqual(self.fs.list_files(PENDING), ())
+
+    # @spec SPEC-006#REQ-002 @spec SPEC-006#REQ-003 @adr ADR-006#DEC-002 @adr ADR-006#DEC-003
+    def test_source_only_replay_calls_no_replace_move_and_publishes_current_signature(self):
+        journal = self.interrupt()
+        self.assertTrue(self.fs.exists(self.source))
+        self.assertFalse(self.fs.exists(self.target))
+        with patch.object(self.fs, "move_no_replace", wraps=self.fs.move_no_replace) as move:
+            self.assertEqual(self.journal.recover(), 1)
+        move.assert_called_once_with(self.source, self.target)
+        self.assertFalse(self.fs.exists(journal))
+        published = Record.parse(self.fs.data[self.new], self.library)
+        self.assertEqual(published.path, self.target)
+        self.assertEqual(published.file["fingerprint"], self.fs.stat(self.target).to_dict())
+
+    # @spec SPEC-006#REQ-002 @adr ADR-006#DEC-002
+    def test_destination_bytes_changed_by_adapter_are_detected_before_sidecar_write(self):
+        journal = self.interrupt()
+        old_sidecar = self.fs.data[self.old]
+        move = self.fs.move_no_replace
+
+        def changed_after_move(source, target):
+            move(source, target)
+            self.fs.put(target, b"wrong bytes")
+
+        with patch.object(self.fs, "move_no_replace", side_effect=changed_after_move):
+            with self.assertRaisesRegex(ValueError, "content conflict"):
+                self.journal.recover()
+        self.assertTrue(self.fs.exists(journal))
+        self.assertFalse(self.fs.exists(self.new))
+        self.assertEqual(self.fs.data[self.old], old_sidecar)
+
+    # @spec SPEC-006#REQ-002 @adr ADR-006#DEC-002
+    def test_equal_inode_and_bytes_on_distinct_devices_retain_both_paths(self):
+        journal = self.interrupt()
+        self.fs.put(self.target, b"photo")
+        source_stat = self.fs.stat(self.source)
+        self.fs.signatures[self.target] = replace(source_stat, device=source_stat.device + 1)
+        before = dict(self.fs.data)
+        with self.assertRaisesRegex(ValueError, "ambiguous destination"):
+            self.journal.recover()
+        self.assertEqual(self.fs.data, before)
+        self.assertIn(journal, self.fs.data)
+
+    # @spec SPEC-006#REQ-002 @spec SPEC-006#REQ-003 @adr ADR-006#DEC-002 @adr ADR-006#DEC-003
+    def test_recovery_counts_two_intents_and_uses_atomic_sidecar_publication(self):
+        first = self.interrupt()
+        second_source, second_target = "inbox/b.jpg", "undated/b.jpg"
+        second = Record.create(self.foreign_id, self.library, second_target)
+        second.file["sha256"] = self.record.sha
+        self.fs.put(second_source, b"photo")
+        second_journal = PENDING + "/second.json"
+        intent = {
+            **json.loads(self.fs.data[first]),
+            "source": second_source,
+            "target": second_target,
+            "old_sidecar": second_source + SIDECAR,
+            "record": second.data,
+        }
+        self.fs.put(second_journal, encoded(intent))
+        # A previous attempt already published the first sidecar.
+        self.fs.put(self.new, self.record.to_bytes())
+
+        with patch.object(self.fs, "atomic_write", wraps=self.fs.atomic_write) as write:
+            self.assertEqual(self.journal.recover(), 2)
+        publications = [(call.args[0], call.kwargs["replace"]) for call in write.call_args_list]
+        self.assertEqual(publications, [(self.new, True), (second_target + SIDECAR, False)])
+        for target in (self.target, second_target):
+            with self.subTest(target=target):
+                published = Record.parse(self.fs.data[target + SIDECAR], self.library)
+                self.assertEqual(published.path, target)
+                self.assertEqual(published.file["fingerprint"], self.fs.stat(target).to_dict())
+        self.assertEqual(self.journal.recover(), 0)
