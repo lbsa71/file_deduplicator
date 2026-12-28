@@ -16,7 +16,8 @@ lookup and pairing untouched. Tests record each adapter call independently.
 ## Acceptance examples
 
 - A top-level page at `https://localhost:8099/photos` supplies the origin
-  `https://localhost:8099`. A claimed origin in the message is ignored.
+  `https://localhost:8099`. A claimed origin in the message is ignored. The
+  explicit default HTTPS port on the production URL has the same origin.
 - Reject an untrusted sender or malformed code before listing tabs. Pairing
   input tests use a valid sender and independently record all three adapters.
   Account identifiers are opaque and match exactly. A whitespace-only
