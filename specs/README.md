@@ -8,6 +8,7 @@
 - [SPEC-005 Reuse validated source JSON](005-source-cache/specks.md)
 - [SPEC-006 Recover media placement from a persisted intent](006-move-recovery/specks.md)
 - [SPEC-007 Preserve local photo decisions by content](007-local-photo-decisions/specks.md)
+- [SPEC-008 Measure application filesystem access](008-filesystem-metrics/specks.md)
 <!-- /specks:index -->
 
 Describe one durable capability in SPEC-NNN.md or in a numbered folder with specks.md. List a paired Spec Kit folder through its specks.md. Link to an unpaired spec.md for authoring. Use a Status line with ready, active, blocked, implemented (existing behavior, no dispatch or approval) or done in Specks records. Link each requirement to a decision. Domain guides list their immediate children.
