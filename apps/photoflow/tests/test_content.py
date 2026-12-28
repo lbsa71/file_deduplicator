@@ -46,10 +46,18 @@ class ContentTests(unittest.TestCase):
     # @spec SPEC-002#REQ-002 @adr ADR-002#DEC-001
     def test_fingerprint_rejects_a_change_after_opening(self):
         self.fs.put("a.jpg", b"old")
-        self.fs.on_read = lambda path: self.fs.put(path, b"new")
+        before = self.fs.stat("a.jpg")
+        opened = []
 
+        def replace_file(path):
+            opened.append(path)
+            self.fs.put(path, b"new")
+
+        self.fs.on_read = replace_file
         with self.assertRaisesRegex(ChangedError, "a[.]jpg"):
             fingerprint(self.fs, "a.jpg")
+        self.assertEqual(opened, ["a.jpg"])
+        self.assertNotEqual(before, self.fs.stat("a.jpg"))
 
     # @spec SPEC-002#REQ-003 @adr ADR-002#DEC-001 @adr ADR-002#DEC-002
     def test_full_comparison_checks_content_and_unequal_lengths(self):
@@ -73,9 +81,18 @@ class ContentTests(unittest.TestCase):
                 with self.subTest(stale=stale, right=right):
                     self.fs.put("left.jpg", b"left")
                     self.fs.put("right.jpg", right)
-                    self.fs.on_read = lambda _: self.fs.put(stale, b"changed")
+                    before = self.fs.stat(stale)
+                    opened = []
+
+                    def replace_file(path):
+                        opened.append(path)
+                        self.fs.put(stale, b"changed")
+
+                    self.fs.on_read = replace_file
                     with self.assertRaisesRegex(ChangedError, stale):
                         same_bytes(self.fs, "left.jpg", "right.jpg")
+                    self.assertEqual(opened, ["left.jpg"])
+                    self.assertNotEqual(before, self.fs.stat(stale))
 
     # @spec SPEC-002#REQ-002 @spec SPEC-002#REQ-003 @adr ADR-002#DEC-001 @adr ADR-002#DEC-002
     def test_read_error_propagates_and_closes_open_streams(self):

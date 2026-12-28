@@ -5,7 +5,7 @@ export const DEFAULT_WORKER_ORIGIN = "https://photos.lbsa71.net";
 export async function readWorkerOrigin(storage, fallback) {
   const saved = (await storage.get("workerOriginPreference"))
     .workerOriginPreference;
-  // @spec SPEC-001#REQ-002 @adr ADR-001#DEC-001
+  // @spec SPEC-001#REQ-002 @adr ADR-001#DEC-001 @adr ADR-001#DEC-002
   return workerOrigin(saved ?? fallback);
 }
 
@@ -24,6 +24,7 @@ export function workerOrigin(value = DEFAULT_WORKER_ORIGIN) {
     throw new Error("Invalid PhotoFlow endpoint");
   // @spec SPEC-001#REQ-001 @adr ADR-001#DEC-001
   const url = new URL(value);
+  // @spec SPEC-001#REQ-001 @adr ADR-001#DEC-001
   if (
     url.protocol !== "https:" ||
     url.username ||

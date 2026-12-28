@@ -91,3 +91,8 @@ and branch citations. The clarified requirements govern the corrections.
 3. Count browser calls on URL parse failure and cite both endpoint validation gates.
 4. Commit the corrections, repin the affected claims and review each group.
    Retain the previous verdicts in the review history.
+
+For the second correction, demonstrate each fake filesystem signature change
+and record the read call. Cite the endpoint checks and fallback decision where
+they occur. State the form vocabulary and native parser error boundary in the
+review evidence, then rerun the scoped reviews.
