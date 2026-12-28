@@ -310,3 +310,7 @@ typed errors through the same mocked process boundary.
 
 Exercise both coordinate fields and both line delimiters. Check an arbitrary
 localhost port and retain partial batch rows when ExifTool reports status 1.
+
+Include the shared origin validator in the pairing review's source evidence.
+Inspect the geocoder exception explicitly and cover non-array batch output
+with an independent individual read.

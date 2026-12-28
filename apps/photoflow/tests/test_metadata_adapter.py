@@ -50,17 +50,32 @@ class ExifToolTests(unittest.TestCase):
 
     # @spec SPEC-010#REQ-002 @adr ADR-010#DEC-002
     @patch('photoflow.adapters.subprocess.run')
+    def test_non_array_batch_result_falls_back_to_an_individual_read(self, run):
+        run.side_effect = [subprocess.CompletedProcess([], 0, '13.0\n'),
+            subprocess.CompletedProcess([], 0, '{"SourceFile":"/library/a.jpg","Value":1}'),
+            subprocess.CompletedProcess([], 0, '[{"Value":2}]')]
+        reader = ExifToolReader(FakePaths())
+        reader.prepare(['a.jpg'])
+        self.assertEqual(reader.read('a.jpg'), {'Value': 2})
+        self.assertEqual(run.call_count, 3)
+        self.assertEqual(run.call_args.args[0][-1], '/library/a.jpg')
+
+    # @spec SPEC-010#REQ-002 @adr ADR-010#DEC-002
+    @patch('photoflow.adapters.subprocess.run')
     def test_prepared_batch_reuses_one_tool_process_for_multiple_reads(self, run):
         run.side_effect = [subprocess.CompletedProcess([], 0, '13.0\n'),
             subprocess.CompletedProcess([], 0, json.dumps([
                 {'SourceFile': '/library/Alma/a.jpg', 'Unknown:Field': 1},
-                {'SourceFile': '/library/Alma/b.jpg', 'Unknown:Field': 2}]))]
+                {'SourceFile': '/library/Alma/b.jpg', 'Unknown:Field': 2}])),
+            subprocess.CompletedProcess([], 0, '[{"Unknown:Field":3}]')]
         reader = ExifToolReader(FakePaths())
         reader.prepare(['Alma/a.jpg', 'Alma/b.jpg'])
         self.assertEqual(reader.read('Alma/a.jpg'), {'Unknown:Field': 1})
         self.assertEqual(reader.read('Alma/b.jpg'), {'Unknown:Field': 2})
         self.assertEqual(run.call_count, 2)
         self.assertIn('/library/Alma/a.jpg', run.call_args.kwargs['input'])
+        self.assertEqual(reader.read('Alma/a.jpg'), {'Unknown:Field': 3})
+        self.assertEqual(run.call_count, 3)
 
     # @spec SPEC-010#REQ-002 @adr ADR-010#DEC-002
     @patch('photoflow.adapters.subprocess.run')

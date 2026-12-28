@@ -88,9 +88,11 @@ class OfflineGeocoderTests(unittest.TestCase):
                 ("/mock/geo", 59.3, "18" + delimiter + "extra"),
             ):
                 with self.subTest(directory=directory, latitude=latitude, longitude=longitude):
-                    with self.assertRaisesRegex(ValueError, "line break"):
-                        provider = self.geocoder.ExifToolGeocoder(database=directory)
+                    provider = self.geocoder.ExifToolGeocoder(database=directory)
+                    # @spec SPEC-009#REQ-002 @adr ADR-009#DEC-002
+                    with self.assertRaises(ValueError) as error:
                         provider.lookup_many([{"latitude": latitude, "longitude": longitude}])
+                    self.assertIn("line break", str(error.exception))
                     self.run_tool.assert_not_called()
 
     # @spec SPEC-009#REQ-003 @adr ADR-009#DEC-002

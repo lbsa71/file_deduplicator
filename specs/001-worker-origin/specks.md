@@ -11,7 +11,7 @@ Status: implemented
 
 From: FR-001
 
-[ADR-001#DEC-001]
+[ADR-001#DEC-001] [ADR-004#DEC-001]
 
 ## REQ-002 Read the remembered preference with a fallback
 
