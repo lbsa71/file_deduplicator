@@ -23,8 +23,9 @@ short-read streams are outside this contract.
 
 - Two files that share the first 1,024 bytes and differ later have the same
   sample digest and distinct full digests.
-- A mismatch in the first block requires no reads of the second block. Both
-  final stat checks still run. If the first blocks match and later blocks
+- A mismatch in the first block requires no reads of the second block. Check
+  the left signature first and check the right signature if the left is
+  stable. A changed signature ends validation immediately. If the first blocks match and later blocks
   differ, the later difference determines the result. A file replaced
   between the two opens also fails the stability check.
 - An empty file yields the digest of empty bytes for both values. A shorter
