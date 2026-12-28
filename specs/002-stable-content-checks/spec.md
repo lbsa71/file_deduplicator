@@ -18,7 +18,9 @@ finds a difference.
   file uses all its bytes as its sample.
 - A file that changes while being read cannot establish a stable fingerprint.
   If either compared file changes, the comparison fails even when the bytes
-  already differed. A stale starting signature prevents the file from opening.
+  already differed. Unit tests change the stat signature through the fake
+  filesystem during the read and check that the replacement actually occurred.
+  A stale starting signature prevents the file from opening.
 - A stream read failure reaches the caller instead of producing a digest or
   a comparison. The filesystem context closes any open stream.
 

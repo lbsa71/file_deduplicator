@@ -5,6 +5,14 @@ A batch edit describes a change for the selected photos. These requirements
 cover the web client's conversion of saved queries and form input. The batch
 server owns operation validation, target selection and revision checks.
 
+The form supplies the action, label mode and favourite choice from its
+controls. The serializer assumes that form vocabulary for FR-001 and FR-002.
+It also receives the form's initial blank value for a move or a date. The
+serializer is not a request validator. Its generic action and mode branches
+pass through the identifiers to the server's validation, and the favourite
+branch treats any non-reset value other than `yes` as false. No supported form
+choice depends on forwarding an arbitrary action or label mode.
+
 ### Functional Requirements
 
 - **FR-001**: A batch edit MUST encode Add, Remove, Replace and Reset as distinct label operations. Split on newlines, trim entries, drop blanks and keep unique labels in first-seen order. A comma inside a label stays part of that label. Reject an empty Add or Remove. An empty Replace clears the field. Reset removes the override for the selected label field.

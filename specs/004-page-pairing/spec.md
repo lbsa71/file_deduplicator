@@ -6,7 +6,7 @@ web page's response to the user sit outside this helper.
 
 ### Functional Requirements
 
-- **FR-001**: Before accessing Google tabs, the helper MUST require a parsed HTTPS sender URL with no username or password, production origin `https://photos.lbsa71.net` or hostname `localhost`, frame ID zero and an integer sender tab ID. A parsed sender that fails the gate MUST produce `PAIR_ENDPOINT`. An unparseable sender URL MUST fail before tab access.
+- **FR-001**: Before accessing Google tabs, the helper MUST require a parsed HTTPS sender URL with no username or password, production origin `https://photos.lbsa71.net` or hostname `localhost`, frame ID zero and an integer sender tab ID. A URL that parses successfully but fails one of the sender checks MUST produce `PAIR_ENDPOINT`. If the URL parser throws, the helper MUST propagate that parser error before calling any adapter.
 - **FR-002**: Before accessing Google tabs, the helper MUST require a 43-character base64url code and a nonempty string account identifier of at most 4,096 JavaScript string units. Invalid input MUST produce `PAIR_CODE`.
 - **FR-003**: The helper MUST inspect candidate tabs in enumeration order and pair exactly once with the first observed account that equals the requested account. Pass the normalized sender origin, supplied code and matched tab ID to the pairing adapter. Return the adapter result. If no tab matches, fail with `PAIR_SESSION`. A tab or pairing adapter rejection MUST propagate without trying another pairing.
 
