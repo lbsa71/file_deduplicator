@@ -18,7 +18,9 @@ lookup and pairing untouched. Tests record each adapter call independently.
 - A top-level page at `https://localhost:8099/photos` supplies the origin
   `https://localhost:8099`. A claimed origin in the message is ignored.
 - Reject an untrusted sender or malformed code before listing tabs. Pairing
-  input tests use a valid sender and independently record all three adapters. Record
+  input tests use a valid sender and independently record all three adapters.
+  Account identifiers are opaque and match exactly. A whitespace-only
+  value passes the shape gate and still requires a matching observed account. Record
   both the error and zero calls to the tab, identity and pair adapters when
   the sender URL cannot be parsed. A deterministic parser failure fixture can
   prove error identity as well as adapter isolation.

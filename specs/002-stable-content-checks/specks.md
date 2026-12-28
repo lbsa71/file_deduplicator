@@ -1,7 +1,7 @@
 ---
 specks: 1
 import: ./spec.md
-sha256: 33c1b2add50ecec2dc672569dbd27dfe9e2e010b4be61efd208609ece3294194
+sha256: 97b7118781eef466064e0261560ee0676d672349db5094fe3633941f22c58512
 ---
 # SPEC-002 Stable content checks
 

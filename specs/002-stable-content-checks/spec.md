@@ -29,7 +29,8 @@ short-read streams are outside this contract.
   If either compared file changes, the comparison fails even when the bytes
   already differed. Unit tests change the stat signature through the fake
   filesystem after both streams open. The stream still returns its original
-  bytes, and the test checks that the path signature changed.
+  bytes, and the test checks that the path signature changed. The in-memory
+  filesystem closes those snapshots at the end of the read.
   A stale starting signature prevents the file from opening.
 - A stream read failure reaches the caller instead of producing a digest or
   a comparison. The filesystem context closes any open stream.
