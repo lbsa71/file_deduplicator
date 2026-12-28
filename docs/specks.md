@@ -293,3 +293,9 @@ change IDs during identity lookup. Reproduce the mismatch and use the
 same captured tab ID for lookup and pairing. Separate the geocoder unit
 file after review raised media extraction concerns outside its span.
 That changes the unit command and requires rebuilding the affected ratings.
+
+## Trace the embedded metadata reader separately
+
+Keep the existing isolated metadata tests and trace their version, batch
+and fallback evidence to the reader contract. Select the reader class
+independently of the filesystem, clock and UUID adapters in its module.

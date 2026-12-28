@@ -1,4 +1,8 @@
 {
+  "apps/photoflow/photoflow/adapters.py": [
+    225,
+    242
+  ],
   "apps/photoflow/tests/test_content.py": [
     121,
     296

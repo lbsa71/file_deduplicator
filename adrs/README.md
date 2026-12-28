@@ -15,3 +15,4 @@ Earlier [web decisions](../apps/web/spec/README.md) remain in their original dir
 - [Keep dated local photo decisions outside the catalog](ADR-007.md)
 - [Instrument the filesystem port](ADR-008.md)
 - [Adapt ExifTool's offline geolocation output](ADR-009.md)
+- [Adapt ExifTool's embedded metadata output](ADR-010.md)

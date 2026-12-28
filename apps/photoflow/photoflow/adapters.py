@@ -241,6 +241,7 @@ class NoEmbeddedMetadata:
 
 
 class ExifToolReader:
+    # @spec SPEC-010#REQ-001 @spec SPEC-010#REQ-002 @adr ADR-010#DEC-001 @adr ADR-010#DEC-002
     def __init__(self, fs: LocalFileSystem, executable='exiftool'):
         self.fs = fs
         self.executable = executable
@@ -248,11 +249,13 @@ class ExifToolReader:
         result = subprocess.run([executable, '-ver'], check=True, capture_output=True, text=True, timeout=10)
         self.version = 'exiftool-v1:' + result.stdout.strip()
 
+    # @spec SPEC-010#REQ-002 @adr ADR-010#DEC-002
     def prepare(self, paths):
         """Warm a bounded metadata batch without trusting changed filesystem inputs."""
         self._prepared.clear()
         inputs = {}
         for path in paths:
+            # @spec SPEC-010#REQ-002 @adr ADR-010#DEC-002
             if '\n' in path or '\r' in path:
                 continue  # Argument files are line-oriented; argv handles these safely.
             try:
@@ -261,6 +264,7 @@ class ExifToolReader:
                 continue
         if not inputs:
             return
+        # @spec SPEC-010#REQ-002 @adr ADR-010#DEC-002
         try:
             result = subprocess.run(
                 [self.executable, '-json', '-G1', '-a', '-s', '-n',
@@ -271,6 +275,7 @@ class ExifToolReader:
             rows = json.loads(result.stdout)
             if not isinstance(rows, list):
                 return
+            # @spec SPEC-010#REQ-002 @adr ADR-010#DEC-002
             for row in rows:
                 if not isinstance(row, dict) or row.get('SourceFile') not in inputs:
                     continue
@@ -280,14 +285,17 @@ class ExifToolReader:
                         self._prepared[path] = (signature, row)
                 except (OSError, ValueError):
                     pass
+        # @spec SPEC-010#REQ-002 @adr ADR-010#DEC-002
         except (OSError, ValueError, subprocess.SubprocessError):
             # A failed batch must not prevent independent per-file recovery.
             self._prepared.clear()
 
+    # @spec SPEC-010#REQ-001 @spec SPEC-010#REQ-002 @adr ADR-010#DEC-001 @adr ADR-010#DEC-002
     def read(self, path):
         prepared = self._prepared.pop(path, None)
         if prepared is not None and self.fs.stat(path) == prepared[0]:
             return self._metadata(prepared[1])
+        # @spec SPEC-010#REQ-001 @adr ADR-010#DEC-001
         try:
             result = subprocess.run(
                 [self.executable, '-json', '-G1', '-a', '-s', '-n', str(self.fs.native_path(path))],
@@ -299,6 +307,7 @@ class ExifToolReader:
             raise ValueError('ExifTool must return exactly one metadata object')
         return self._metadata(rows[0])
 
+    # @spec SPEC-010#REQ-001 @adr ADR-010#DEC-001
     @staticmethod
     def _metadata(row):
         data = dict(row)

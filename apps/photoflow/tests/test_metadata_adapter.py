@@ -18,6 +18,7 @@ class FakePaths:
 
 
 class ExifToolTests(unittest.TestCase):
+    # @spec SPEC-010#REQ-002 @adr ADR-010#DEC-002
     @patch('photoflow.adapters.subprocess.run')
     def test_prepared_batch_reuses_one_tool_process_for_multiple_reads(self, run):
         run.side_effect = [subprocess.CompletedProcess([], 0, '13.0\n'),
@@ -31,6 +32,7 @@ class ExifToolTests(unittest.TestCase):
         self.assertEqual(run.call_count, 2)
         self.assertIn('/library/Alma/a.jpg', run.call_args.kwargs['input'])
 
+    # @spec SPEC-010#REQ-002 @adr ADR-010#DEC-002
     @patch('photoflow.adapters.subprocess.run')
     def test_bad_file_in_batch_does_not_hide_good_file(self, run):
         run.side_effect = [subprocess.CompletedProcess([], 0, '13.0\n'),
@@ -43,6 +45,7 @@ class ExifToolTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'corrupt media'):
             reader.read('bad.jpg')
 
+    # @spec SPEC-010#REQ-002 @adr ADR-010#DEC-002
     @patch('photoflow.adapters.subprocess.run')
     def test_changed_file_discards_prepared_metadata(self, run):
         run.side_effect = [subprocess.CompletedProcess([], 0, '13.0\n'),
@@ -55,6 +58,7 @@ class ExifToolTests(unittest.TestCase):
         self.assertEqual(reader.read('a.jpg'), {'Value': 2})
         self.assertEqual(run.call_count, 3)
 
+    # @spec SPEC-010#REQ-002 @adr ADR-010#DEC-002
     @patch('photoflow.adapters.subprocess.run')
     def test_batch_failure_falls_back_to_individual_read(self, run):
         run.side_effect = [subprocess.CompletedProcess([], 0, '13.0\n'),
@@ -64,6 +68,7 @@ class ExifToolTests(unittest.TestCase):
         reader.prepare(['a.jpg'])
         self.assertEqual(reader.read('a.jpg'), {'Value': 1})
 
+    # @spec SPEC-010#REQ-002 @adr ADR-010#DEC-002
     @patch('photoflow.adapters.subprocess.run')
     def test_filename_newline_is_never_interpreted_as_batch_arguments(self, run):
         run.side_effect = [subprocess.CompletedProcess([], 0, '13.0\n'),
@@ -73,6 +78,7 @@ class ExifToolTests(unittest.TestCase):
         self.assertEqual(reader.read('odd\n-execute.jpg'), {'Value': 1})
         self.assertEqual(run.call_args.args[0][-1], '/library/odd\n-execute.jpg')
 
+    # @spec SPEC-010#REQ-001 @adr ADR-010#DEC-001
     @patch('photoflow.adapters.subprocess.run')
     def test_grouped_output_is_retained_without_machine_specific_source_path(self, run):
         run.side_effect = [subprocess.CompletedProcess([], 0, '13.0\n'),
@@ -84,6 +90,7 @@ class ExifToolTests(unittest.TestCase):
         self.assertEqual(result['Unknown:Field'], 42)
         self.assertEqual(reader.version, 'exiftool-v1:13.0')
 
+    # @spec SPEC-010#REQ-001 @adr ADR-010#DEC-001
     @patch('photoflow.adapters.subprocess.run')
     def test_subprocess_failures_are_application_level_metadata_errors(self, run):
         run.side_effect = [subprocess.CompletedProcess([], 0, '13.0\n'),

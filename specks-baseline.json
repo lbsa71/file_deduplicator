@@ -84,11 +84,8 @@
     },
     {
       "path": "apps/photoflow/photoflow/adapters.py",
-      "rules": [
-        "spec",
-        "adr"
-      ],
-      "exception": "UNREVIEWED"
+      "rules": [],
+      "exception": null
     },
     {
       "path": "apps/photoflow/photoflow/cli.py",
