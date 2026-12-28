@@ -115,6 +115,8 @@ class FilesystemMetricsTests(unittest.TestCase):
         first = self.meter.stats()
         self.meter.read_bytes("photo.jpg")
         current = self.meter.stats()
+        for value in (current, current["operations"], current["files"], current["files"]["media"]):
+            self.assertIs(type(value), dict)
         self.assertEqual(first["operations"]["read_bytes"], 1)
         self.assertEqual(first["files"]["media"]["read_bytes"], 5)
         self.assertEqual(current["operations"]["read_bytes"], 2)
@@ -122,3 +124,67 @@ class FilesystemMetricsTests(unittest.TestCase):
         for phrase in ("filesystem port calls", "payload bytes", "internal path checks",
                        "ExifTool reads", "kernel syscalls", "physical device I/O"):
             self.assertIn(phrase, current["scope"])
+
+    # @spec SPEC-008#REQ-001 @spec SPEC-008#REQ-002 @adr ADR-008#DEC-001 @adr ADR-008#DEC-002
+    def test_failed_non_payload_operations_keep_their_arguments_and_error(self):
+        failure = OSError("port failure")
+        for method, args in (
+            ("inventory", ("folder",)), ("list_files", ("folder",)),
+            ("list_directories", ()), ("stat", ("file.jpg",)),
+            ("exists", ("file.jpg",)), ("move_no_replace", ("a.jpg", "b.jpg")),
+            ("remove", ("file.jpg",)), ("remove_empty_directory", ("folder",)),
+            ("lock", ()),
+        ):
+            with self.subTest(operation=method):
+                with patch.object(self.fs, method, side_effect=failure) as call:
+                    with self.assertRaises(OSError) as caught:
+                        result = getattr(self.meter, method)(*args)
+                        if method == "lock":
+                            with result:
+                                self.fail("Failed lock yielded access")
+                    call.assert_called_once_with(*args)
+                    self.assertIs(caught.exception, failure)
+                self.assertEqual(self.meter.stats()["operations"][method], 1)
+
+    # @spec SPEC-008#REQ-001 @adr ADR-008#DEC-001
+    def test_inventory_uses_only_one_underlying_inventory_call(self):
+        from photoflow.model import Inventory
+
+        listing = Inventory(("folder/a.jpg",), ("folder",), {})
+        with patch.object(self.fs, "inventory", return_value=listing) as inventory, patch.object(
+            self.fs, "list_files"
+        ) as files, patch.object(self.fs, "list_directories") as dirs, patch.object(
+            self.fs, "stat"
+        ) as stat:
+            self.assertIs(self.meter.inventory("folder"), listing)
+        inventory.assert_called_once_with("folder")
+        files.assert_not_called()
+        dirs.assert_not_called()
+        stat.assert_not_called()
+        self.assertEqual(self.meter.stats()["operations"], {
+            "inventory": 1, "enumerated_files": 1, "enumerated_directories": 1,
+        })
+
+    # @spec SPEC-008#REQ-002 @adr ADR-008#DEC-001 @adr ADR-008#DEC-002
+    def test_read_and_readinto_failure_contribute_no_completed_transfer(self):
+        failure = OSError("stream failure")
+
+        class BrokenStream:
+            def read(self, size):
+                raise failure
+
+            def readinto(self, buffer):
+                raise failure
+
+        @contextmanager
+        def open_stream(filename):
+            yield BrokenStream()
+
+        with patch.object(self.fs, "open_binary", open_stream):
+            with self.meter.open_binary("a.jpg") as stream:
+                for method, argument in (("read", 1), ("readinto", bytearray(1))):
+                    with self.subTest(method=method):
+                        with self.assertRaises(OSError) as caught:
+                            getattr(stream, method)(argument)
+                        self.assertIs(caught.exception, failure)
+        self.assertEqual(self.meter.stats()["files"]["media"], {"read_opens": 1})

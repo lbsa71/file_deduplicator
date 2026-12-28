@@ -22,6 +22,7 @@ def fingerprint(fs, path, expected=None):
     if expected is not None and before != expected:
         raise ChangedError(f'file changed during processing: {path}')
     full = hashlib.sha256()
+    # @spec SPEC-002#REQ-002 @adr ADR-002#DEC-001
     with fs.open_binary(path) as stream:
         # @spec SPEC-002#REQ-002 @adr ADR-002#DEC-002
         prefix = stream.read(1024)
@@ -39,6 +40,7 @@ def fingerprint(fs, path, expected=None):
 def same_bytes(fs, left, right):
     # @spec SPEC-002#REQ-004 @adr ADR-002#DEC-001
     before_left, before_right = fs.stat(left), fs.stat(right)
+    # @spec SPEC-002#REQ-004 @adr ADR-002#DEC-001
     with fs.open_binary(left) as a, fs.open_binary(right) as b:
         # @spec SPEC-002#REQ-003 @adr ADR-002#DEC-002
         result = all(x == y for x, y in zip_longest(

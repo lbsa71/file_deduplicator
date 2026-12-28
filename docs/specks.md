@@ -217,3 +217,11 @@ Verify the preference with a storage call log, and keep pairing checks in
 their own helper suite. Confirm both journal fixtures can complete after
 the first conflict is removed. Add explicit open-failure, checksum, missing
 Trash media and malformed sender examples identified by the reviews.
+
+## Validate before persisting a move intent
+
+Use the same path, library, record and digest validation before writing a
+new intent and before replaying one. The review in `52f94c4` identified a
+new intent that could be written and then immediately rejected. Prove that
+malformed new requests leave the pending directory empty, reuse the
+validator and rerun the replay and integration suites.

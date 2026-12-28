@@ -336,3 +336,18 @@ class MoveJournalTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "sidecar collision"):
             self.journal.recover()
         self.assertEqual(self.fs.data, before)
+
+    # @spec SPEC-006#REQ-001 @adr ADR-006#DEC-001
+    def test_bad_record_or_sidecar_path_never_writes_a_pending_intent(self):
+        for target, old_sidecar in (
+            ("undated/different.jpg", self.old),
+            (self.target, "inbox/a.jpg"),
+            (self.target, "../outside.jpg.photo.json"),
+        ):
+            with self.subTest(target=target, old_sidecar=old_sidecar):
+                baseline = dict(self.fs.data)
+                with patch.object(self.fs, "atomic_write", wraps=self.fs.atomic_write) as write:
+                    with self.assertRaises(ValueError):
+                        self.journal.prepare(self.record, self.source, target, old_sidecar)
+                write.assert_not_called()
+                self.assertEqual(self.fs.data, baseline)

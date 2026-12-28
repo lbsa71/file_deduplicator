@@ -65,6 +65,10 @@ test("untrusted pages, frames and invalid targets never inspect Google or pair",
     { url: "https://user:pass@localhost/", frameId: 0, tab: { id: 9 } },
     { url: "https://:pass@localhost/", frameId: 0, tab: { id: 9 } },
     { url: "https://localhost/", frameId: 0, tab: { id: "9" } },
+    { url: "https://localhost/", frameId: 0, tab: { id: null } },
+    { url: "https://localhost/", frameId: 0, tab: { id: NaN } },
+    { url: "https://localhost/", frameId: 0, tab: { id: 8.5 } },
+    { url: "https://localhost/", frameId: 0, tab: {} },
     { url: "https://localhost/", frameId: 0 },
   ]) {
     const h = harness();

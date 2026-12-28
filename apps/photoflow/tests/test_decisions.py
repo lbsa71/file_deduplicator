@@ -171,3 +171,21 @@ class LocalDecisionTests(unittest.TestCase):
         with self.assertRaises(FileNotFoundError):
             library_decisions(self.fs, self.library, [], dry_run=False)
         self.assertEqual(self.fs.data, before)
+
+    # @spec SPEC-007#REQ-003 @adr ADR-007#DEC-002 @adr ADR-007#DEC-003
+    def test_decisions_from_active_and_trashed_occurrences_are_combined(self):
+        active = self.record(1, [
+            ("metadata_edited", "2025-01-03T00:00:00Z", {"set": {"favorite": True}}),
+        ])
+        trashed = self.record(2, [("trashed", "2025-01-05T00:00:00Z", {})])
+        trashed.data["lifecycle"] = "trashed"
+        self.fs.put(trash_manifest(trashed)["sidecar"], trashed.to_bytes())
+
+        decisions = library_decisions(
+            self.fs, self.library, [self.item(active)], dry_run=False
+        )
+        self.assertEqual(decisions[self.digest], {
+            "favorite": {"value": True, "at": "2025-01-03T00:00:00Z", "record_id": active.id},
+            "trashed": {"value": True, "at": "2025-01-05T00:00:00Z", "record_id": trashed.id},
+        })
+        self.assertEqual(read_decisions(self.fs, self.digest), decisions[self.digest])

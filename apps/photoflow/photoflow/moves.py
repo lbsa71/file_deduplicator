@@ -26,9 +26,11 @@ class MoveJournal:
 
     # @spec SPEC-006#REQ-001 @adr ADR-006#DEC-001
     def prepare(self, record, source, target, old_sidecar):
-        relative_path(source, media=True)
-        relative_path(target, media=True)
+        intent = {'schema_version': 1, 'library_id': self.library_id,
+                  'source': source, 'target': target, 'old_sidecar': old_sidecar,
+                  'sha256': record.sha, 'record': copy.deepcopy(record.data)}
         # @spec SPEC-006#REQ-001 @adr ADR-006#DEC-001
+        self._validated_intent(intent, "new move")
         if source != target and self.fs.exists(target):
             raise FileExistsError(f'destination already exists: {target}')
         # @spec SPEC-006#REQ-001 @adr ADR-006#DEC-001
@@ -37,27 +39,28 @@ class MoveJournal:
         self._check_sidecar(old_sidecar, record.id)
         # @spec SPEC-006#REQ-001 @adr ADR-006#DEC-001
         journal_path = PENDING + '/' + self.ids.new() + '.json'
-        intent = {'schema_version': 1, 'library_id': self.library_id,
-                  'source': source, 'target': target, 'old_sidecar': old_sidecar,
-                  'sha256': record.sha, 'record': copy.deepcopy(record.data)}
         self.fs.atomic_write(journal_path, encoded(intent), replace=False)
         return self.finish(journal_path, intent)
 
-    # @spec SPEC-006#REQ-002 @spec SPEC-006#REQ-003 @adr ADR-006#DEC-001 @adr ADR-006#DEC-002 @adr ADR-006#DEC-003
-    def finish(self, journal_path, intent):
-        # @spec SPEC-006#REQ-002 @adr ADR-006#DEC-001
+    # @spec SPEC-006#REQ-001 @spec SPEC-006#REQ-002 @adr ADR-006#DEC-001
+    def _validated_intent(self, intent, label):
         if (not isinstance(intent, dict)
                 or type(intent.get('schema_version')) is not int
                 or intent['schema_version'] != 1
                 or intent.get('library_id') != self.library_id):
-            raise ValueError(f'invalid journal: {journal_path}')
+            raise ValueError(f'invalid journal: {label}')
         record = Record.parse(encoded(intent['record']), self.library_id)
         source = relative_path(intent['source'], media=True)
         target = relative_path(intent['target'], media=True)
         old_sidecar = relative_path(intent['old_sidecar'])
-        # @spec SPEC-006#REQ-002 @adr ADR-006#DEC-001
+        # @spec SPEC-006#REQ-001 @spec SPEC-006#REQ-002 @adr ADR-006#DEC-001
         if not old_sidecar.endswith(SIDECAR) or intent['sha256'] != record.sha or record.path != target or not record.sha:
-            raise ValueError(f'inconsistent journal: {journal_path}')
+            raise ValueError(f'inconsistent journal: {label}')
+        return record, source, target, old_sidecar
+
+    # @spec SPEC-006#REQ-002 @spec SPEC-006#REQ-003 @adr ADR-006#DEC-001 @adr ADR-006#DEC-002 @adr ADR-006#DEC-003
+    def finish(self, journal_path, intent):
+        record, source, target, old_sidecar = self._validated_intent(intent, journal_path)
         new_sidecar = target + SIDECAR
         # @spec SPEC-006#REQ-002 @adr ADR-006#DEC-001
         self._check_sidecar(source + SIDECAR, record.id)
@@ -74,6 +77,7 @@ class MoveJournal:
                 if (a.device, a.inode) != (b.device, b.inode):
                     raise ValueError(f'ambiguous destination collision at {target}')
                 # Interrupted link/unlink: both paths name the very same inode.
+                # @spec SPEC-006#REQ-002 @adr ADR-006#DEC-002
                 self.fs.remove(source)
         # @spec SPEC-006#REQ-002 @adr ADR-006#DEC-002
         else:
