@@ -12,7 +12,7 @@ suite from metadata extraction, which passes image paths to ExifTool.
 [ADR-009#DEC-001]
 
 The provider MUST resolve the configured executable, and use the explicit
-database directory when given. Otherwise find the database under
+database directory when given even if the implicit dataset is also present. Otherwise find the database under
 `lib/Image/ExifTool` beside the resolved executable. Require `Geolocation.dat`.
 Construct the provider version from `exiftool-offline-v1-max100km:` and the
 lowercase SHA-256 digest of `Geolocation.dat` followed by `Geolocation.pm`
@@ -37,7 +37,7 @@ For each observation, preserve any city, subregion, region, country code,
 country name and distance supplied by ExifTool under the adapter's field
 names. Keep an empty object when no settlement is supplied. Allow process
 exit status 1 when complete output is available. Reject other nonzero
-statuses, subprocess errors, malformed response framing (including a
+statuses, subprocess errors (including a reported process failure or timeout), malformed response framing (including a
 singleton array containing a null or non-object value) and any result count
 that differs from the input count. A failed batch supplies no partial results, even if an earlier coordinate was decoded successfully. A successful process with
 empty output fails a nonempty query batch because the result count is zero.

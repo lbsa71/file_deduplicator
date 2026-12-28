@@ -12,7 +12,7 @@ warms a batch of paths already selected by the ingestion pipeline.
 The reader MUST report the ExifTool version with the `exiftool-v1:` prefix.
 Read a single file through the filesystem's native path. Preserve every
 field from the returned metadata object except `SourceFile`. A reported
-`ExifTool:Error` or failed extraction MUST surface as an application
+`ExifTool:Error`, including one returned by a successful individual process, or failed extraction MUST surface as an application
 error. Require a JSON array containing exactly one object for an individual read.
 
 ## REQ-002 Use prepared rows only for their original stable path
