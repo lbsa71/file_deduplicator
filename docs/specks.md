@@ -157,3 +157,7 @@ The helper-level page pairing review in `6e162d1` found that a null message
 raised a native type error. Verify that missing and non-object messages
 reach the existing `PAIR_CODE` diagnostic with empty adapter logs. Verify
 short-circuit reads and lazy shard loading through call logs.
+
+Verify a later-block mismatch, mutations between stream opens, isolated
+unchanged-cache puts and each signature field. Exercise default-port
+normalization and the tab calls for a successful opaque-account match.

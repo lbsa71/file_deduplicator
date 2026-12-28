@@ -43,8 +43,10 @@ class SourceCacheTests(unittest.TestCase):
             self.assertEqual(self.cache.get(self.source, self.signature), self.value)
             self.assertEqual(self.cache.get(self.source, self.signature), self.value)
             read.assert_called_once_with(shard)
-        other_inode = replace(self.signature, inode=self.signature.inode + 1)
-        self.assertIsNone(self.cache.get(self.source, other_inode))
+        for field in ("size", "mtime_ns", "ctime_ns", "device", "inode"):
+            with self.subTest(field=field):
+                changed = replace(self.signature, **{field: getattr(self.signature, field) + 1})
+                self.assertIsNone(self.cache.get(self.source, changed))
         self.assertEqual(self.summary.warnings, [])
 
     # @spec SPEC-005#REQ-001 @adr ADR-005#DEC-001
@@ -89,6 +91,10 @@ class SourceCacheTests(unittest.TestCase):
         original_payload = encoded(self.payload())
         self.fs.put(original_shard, original_payload)
         self.cache.put(self.source, self.signature, self.value)
+        with patch.object(self.fs, "atomic_write", wraps=self.fs.atomic_write) as write:
+            self.cache.save()
+        write.assert_not_called()
+        self.assertEqual(self.summary.source_cache_writes, 0)
         names = ["inbox/b.jpg.json", "inbox/c.jpg.json"]
         paths = sorted(self.shard(name) for name in names)
         self.assertEqual(len(set(paths + [original_shard])), 3)

@@ -132,7 +132,7 @@ test("production pairing accepts a well-formed maximum-length account identifier
   ports.identity = async () => ({ account });
   await pairFromPage(
     { account, code },
-    { url: "https://photos.lbsa71.net/studio", frameId: 0, tab: { id: 9 } },
+    { url: "https://photos.lbsa71.net:443/studio", frameId: 0, tab: { id: 9 } },
     ports,
   );
   assert.deepEqual(calls, [
@@ -228,7 +228,13 @@ test("account text passes through the shape gate and must match exactly", async 
   assert.equal(listed, 1);
   assert.deepEqual(inspected, [4, 5, 6]);
   assert.deepEqual(calls, []);
-  ports.identity = async () => ({ account });
+  inspected.length = 0;
+  ports.identity = async (id) => {
+    inspected.push(id);
+    return { account };
+  };
   await pairFromPage({ account, code }, sender, ports);
+  assert.equal(listed, 2);
+  assert.deepEqual(inspected, [4]);
   assert.deepEqual(calls, [{ origin: "https://localhost", tabId: 4, code }]);
 });

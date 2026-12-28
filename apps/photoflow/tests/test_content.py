@@ -81,6 +81,7 @@ class ContentTests(unittest.TestCase):
             (b"", b"", True),
             (prefix + b"b", prefix + b"b", True),
             (prefix + b"b", prefix + b"c", False),
+            (prefix + prefix + b"b", prefix + prefix + b"c", False),
             (prefix, prefix + b"b", False),
             (prefix + b"b", prefix, False),
         ):
@@ -189,3 +190,15 @@ class ContentTests(unittest.TestCase):
         self.assertFalse(same_bytes(fs, "left.jpg", "right.jpg"))
         self.assertEqual(reads, [("left.jpg", 1024**2), ("right.jpg", 1024**2)])
         self.assertEqual(checks, ["left.jpg", "right.jpg", "left.jpg", "right.jpg"])
+
+    # @spec SPEC-002#REQ-004 @adr ADR-002#DEC-001
+    def test_change_between_stream_opens_rejects_both_equal_and_unequal_matches(self):
+        for stale in ("left.jpg", "right.jpg"):
+            with self.subTest(stale=stale):
+                self.fs.put("left.jpg", b"match")
+                self.fs.put("right.jpg", b"match")
+                observed = self.fs.stat(stale)
+                self.fs.on_read = lambda path: self.fs.put(stale, b"other")
+                with self.assertRaisesRegex(ChangedError, stale):
+                    same_bytes(self.fs, "left.jpg", "right.jpg")
+                self.assertNotEqual(self.fs.stat(stale), observed)
