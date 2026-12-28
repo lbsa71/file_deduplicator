@@ -31,6 +31,8 @@ class MoveJournal:
         # @spec SPEC-006#REQ-001 @adr ADR-006#DEC-001
         if source != target and self.fs.exists(target):
             raise FileExistsError(f'destination already exists: {target}')
+        # @spec SPEC-006#REQ-001 @adr ADR-006#DEC-001
+        self._check_sidecar(source + SIDECAR, record.id)
         self._check_sidecar(target + SIDECAR, record.id)
         self._check_sidecar(old_sidecar, record.id)
         # @spec SPEC-006#REQ-001 @adr ADR-006#DEC-001
@@ -57,11 +59,14 @@ class MoveJournal:
         if not old_sidecar.endswith(SIDECAR) or intent['sha256'] != record.sha or record.path != target or not record.sha:
             raise ValueError(f'inconsistent journal: {journal_path}')
         new_sidecar = target + SIDECAR
+        # @spec SPEC-006#REQ-002 @adr ADR-006#DEC-001
+        self._check_sidecar(source + SIDECAR, record.id)
         self._check_sidecar(old_sidecar, record.id)
         self._check_sidecar(new_sidecar, record.id)
         # @spec SPEC-006#REQ-002 @adr ADR-006#DEC-002
         if self.fs.exists(target):
             self._verify(target, record.sha)
+            # @spec SPEC-006#REQ-002 @adr ADR-006#DEC-002
             if source != target and self.fs.exists(source):
                 self._verify(source, record.sha)
                 a, b = self.fs.stat(source), self.fs.stat(target)

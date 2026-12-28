@@ -54,6 +54,8 @@ test("page pairing binds the endpoint to the sender and selects the matching Goo
 // @spec SPEC-004#REQ-001 @adr ADR-004#DEC-001
 test("untrusted pages, frames and invalid targets never inspect Google or pair", async () => {
   for (const sender of [
+    { url: "https://localhost/", tab: { id: 9 } },
+    { url: "https://:pass@photos.lbsa71.net/", frameId: 0, tab: { id: 9 } },
     { url: "https://evil.example/", frameId: 0, tab: { id: 9 } },
     { url: "https://localhost:8099/", frameId: 1, tab: { id: 9 } },
     { url: "http://localhost:8099/", frameId: 0, tab: { id: 9 } },
@@ -96,6 +98,7 @@ test("an account mismatch preserves the existing pairing and sends no pair reque
     (error) => error.diagnostic.code === "PAIR_SESSION",
   );
   assert.equal(h.calls.length, 0);
+  assert.deepEqual(h.inspected, [4, 5, 6]);
 });
 
 // @spec SPEC-004#REQ-001 @adr ADR-004#DEC-001
@@ -175,6 +178,7 @@ test("an invalid one-time code or account fails before reading tabs", async () =
     { code: "x".repeat(43), account: "" },
     { code: "x".repeat(43), account: 123 },
     { code: "x".repeat(43), account: "a".repeat(4097) },
+    { code: "x".repeat(43), account: "😀".repeat(2048) + "a" },
   ]) {
     await assert.rejects(
       pairFromPage(message, sender, ports),
@@ -238,4 +242,19 @@ test("account text passes through the shape gate and must match exactly", async 
   assert.equal(listed, 2);
   assert.deepEqual(inspected, [4]);
   assert.deepEqual(calls, [{ origin: "https://localhost", tabId: 4, code }]);
+});
+
+// @spec SPEC-004#REQ-002 @spec SPEC-004#REQ-003 @adr ADR-004#DEC-001 @adr ADR-004#DEC-002
+test("one UTF-16 unit and exactly 4096 UTF-16 units both reach account matching", async () => {
+  for (const account of ["a", "😀".repeat(2048)]) {
+    const { ports, calls } = harness();
+    ports.identity = async () => ({ account });
+    await pairFromPage(
+      { account, code: "x".repeat(43) },
+      { url: "https://localhost/", frameId: 0, tab: { id: 9 } },
+      ports,
+    );
+    assert.equal(calls.length, 1);
+    assert.equal(calls[0].tabId, 4);
+  }
 });

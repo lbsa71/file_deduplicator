@@ -9,9 +9,10 @@
     177
   ],
   "apps/web/ui/src/batch.test.js": [
-    133
+    134,
+    269
   ],
   "packages/google-photos/test/page-pairing.test.js": [
-    143
+    146
   ]
 }

@@ -69,7 +69,8 @@ test("opening a saved scope restores its predicates and resets pagination", () =
   assert.equal(destination.next, null);
   assert.equal(destination.photoId, null);
   assert.equal(destination.offset, 0);
-  assert.deepEqual(route.filters, { people: ["Ellen"] });
+  assert.equal(destination.query, "Christmas");
+  assert.deepEqual(destination.filters, { people: ["Ellen"] });
 });
 
 // @spec SPEC-003#REQ-003 @adr ADR-003#DEC-002

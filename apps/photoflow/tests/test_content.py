@@ -237,3 +237,26 @@ class ContentTests(unittest.TestCase):
                     expected_checks.append("right.jpg")
                 self.assertEqual(checked, expected_checks)
                 self.assertNotEqual(self.fs.stat(stale), observed)
+
+    # @spec SPEC-002#REQ-004 @adr ADR-002#DEC-001
+    def test_unequal_open_streams_still_require_unchanged_signatures(self):
+        for stale in ("left.jpg", "right.jpg"):
+            with self.subTest(stale=stale):
+                self.fs.put("left.jpg", b"left")
+                self.fs.put("right.jpg", b"right")
+                before = self.fs.stat(stale)
+                opened = []
+
+                @contextmanager
+                def open_stream(path):
+                    with io.BytesIO(self.fs.data[path]) as stream:
+                        opened.append(path)
+                        if path == "right.jpg":
+                            self.assertEqual(opened, ["left.jpg", "right.jpg"])
+                            self.fs.put(stale, b"changed")
+                        yield stream
+
+                with patch.object(self.fs, "open_binary", open_stream):
+                    with self.assertRaisesRegex(ChangedError, stale):
+                        same_bytes(self.fs, "left.jpg", "right.jpg")
+                self.assertNotEqual(self.fs.stat(stale), before)

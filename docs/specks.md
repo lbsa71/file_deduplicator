@@ -204,3 +204,11 @@ The move replay contract review in `4d57507` found a coercion bug in the
 journal version gate. Prove that boolean and floating-point versions fail
 without changing media or the intent. Use an explicit write-free comparison
 fixture for each failure and cite the missing-media and recovery file gates.
+
+## Source sidecar guard
+
+The move review in `8cb2a79` found that a foreign sidecar beside the source
+was ignored when the intent named another old sidecar. The discovery owner
+can supply an associated old sidecar from another directory. Check both
+relationships and preserve the existing orphan-relink workflow. A failing
+replay keeps the intent and every media and sidecar file.

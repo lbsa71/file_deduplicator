@@ -315,3 +315,20 @@ class MoveJournalTests(unittest.TestCase):
                 self.assertEqual(published.path, target)
                 self.assertEqual(published.file["fingerprint"], self.fs.stat(target).to_dict())
         self.assertEqual(self.journal.recover(), 0)
+
+    # @spec SPEC-006#REQ-001 @spec SPEC-006#REQ-002 @adr ADR-006#DEC-001
+    def test_foreign_adjacent_source_sidecar_cannot_be_bypassed_by_old_sidecar_path(self):
+        journal = self.interrupt()
+        intent = json.loads(self.fs.data[journal])
+        old_sidecar = "reconciled/record.jpg" + SIDECAR
+        self.fs.put(old_sidecar, self.before.to_bytes())
+        self.fs.put(self.old, Record.create(self.foreign_id, self.library, self.source).to_bytes())
+        self.fs.put(journal, encoded({**intent, "old_sidecar": old_sidecar}))
+        before = dict(self.fs.data)
+
+        with self.assertRaisesRegex(ValueError, "sidecar collision"):
+            self.journal.prepare(self.record, self.source, self.target, old_sidecar)
+        self.assertEqual(self.fs.data, before)
+        with self.assertRaisesRegex(ValueError, "sidecar collision"):
+            self.journal.recover()
+        self.assertEqual(self.fs.data, before)

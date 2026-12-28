@@ -249,3 +249,51 @@ class SourceCacheTests(unittest.TestCase):
             for name in (names[1], names[0], names[1], names[0]):
                 self.assertEqual(fresh.get(name, self.signature), self.value)
         self.assertEqual([call.args[0] for call in read.call_args_list], [paths[1], paths[0]])
+
+    # @spec SPEC-005#REQ-002 @adr ADR-005#DEC-002
+    def test_matching_checksum_does_not_make_an_invalid_payload_usable(self):
+        for digest, document in (("A" * 64, {}), ("a" * 64, [])):
+            with self.subTest(digest=digest, document=document):
+                key = input_key([digest, document])
+                payload = self.payload({"sha256": digest, "document": document, "key": key})
+                self.fs.put(self.shard(self.source), encoded(payload))
+                self.summary.warnings.clear()
+                fresh = SourceCache(self.fs, "test-library", self.summary)
+                self.assertIsNone(fresh.get(self.source, self.signature))
+                self.assertEqual(len(self.summary.warnings), 1)
+
+    # @spec SPEC-005#REQ-002 @adr ADR-005#DEC-002
+    def test_changed_valid_digest_must_match_checksum(self):
+        payload = self.payload()
+        payload["entries"][self.source]["sha256"] = "b" * 64
+        self.fs.put(self.shard(self.source), encoded(payload))
+        self.assertIsNone(self.cache.get(self.source, self.signature))
+        self.assertEqual(len(self.summary.warnings), 1)
+
+    # @spec SPEC-005#REQ-001 @spec SPEC-005#REQ-002 @adr ADR-005#DEC-001 @adr ADR-005#DEC-002
+    def test_missing_and_non_mapping_entries_do_not_discard_valid_sibling(self):
+        matches = [
+            name for i in range(1024)
+            if self.shard(name := f"inbox/other-{i}.json") == self.shard(self.source)
+        ]
+        invalid, missing, *_ = matches
+        payload = self.payload()
+        payload["entries"][invalid] = 4
+        self.fs.put(self.shard(self.source), encoded(payload))
+        self.assertIsNone(self.cache.get(invalid, self.signature))
+        self.assertIsNone(self.cache.get(missing, self.signature))
+        self.assertEqual(self.cache.get(self.source, self.signature), self.value)
+
+    # @spec SPEC-005#REQ-003 @adr ADR-005#DEC-001 @adr ADR-005#DEC-003
+    def test_replacing_entry_persists_complete_changed_signature_and_payload(self):
+        shard = self.shard(self.source)
+        self.fs.put(shard, encoded(self.payload()))
+        new_signature = replace(self.signature, inode=self.signature.inode + 1)
+        self.cache.put(self.source, new_signature, self.value)
+        self.cache.save()
+        self.assertEqual(self.summary.source_cache_writes, 1)
+        new_entry = json.loads(self.fs.data[shard])["entries"][self.source]
+        self.assertEqual(new_entry, {
+            "signature": new_signature.to_dict(), **self.value,
+            "key": input_key([self.value["sha256"], self.value["document"]]),
+        })
