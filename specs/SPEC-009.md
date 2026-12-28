@@ -4,7 +4,8 @@ Status: implemented
 
 The ExifTool adapter converts resolved coordinates to nearest-settlement
 observations. The place pipeline owns coordinate validation, cache policy
-and the final hierarchy.
+and the final hierarchy. Unit evidence for this adapter uses a separate
+suite from metadata extraction, which passes image paths to ExifTool.
 
 ## REQ-001 Identify the offline provider by its dataset
 
