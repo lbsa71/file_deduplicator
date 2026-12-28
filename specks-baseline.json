@@ -115,11 +115,8 @@
     },
     {
       "path": "apps/photoflow/photoflow/decisions.py",
-      "rules": [
-        "spec",
-        "adr"
-      ],
-      "exception": "UNREVIEWED"
+      "rules": [],
+      "exception": null
     },
     {
       "path": "apps/photoflow/photoflow/geocoder.py",

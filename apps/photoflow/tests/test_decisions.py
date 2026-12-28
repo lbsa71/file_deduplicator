@@ -1,0 +1,147 @@
+"""Check the portable decision and Trash format on memory storage."""
+
+from hashlib import sha256
+from types import SimpleNamespace
+import unittest
+
+from photoflow.decisions import (
+    DECISIONS, decision_path, is_new_occurrence, library_decisions, read_decisions,
+    trash_manifest,
+)
+from photoflow.model import Record, encoded
+from tests.fakes import MemoryFS
+
+
+class LocalDecisionTests(unittest.TestCase):
+    # @spec SPEC-007#REQ-001 @spec SPEC-007#REQ-002 @spec SPEC-007#REQ-003 @adr ADR-007#DEC-001 @adr ADR-007#DEC-002 @adr ADR-007#DEC-003
+    def setUp(self):
+        self.fs = MemoryFS()
+        self.digest = sha256(b"photo").hexdigest()
+        self.library = "test-library"
+        self.path = "inbox/a.jpg"
+
+    def record(self, number, history=()):
+        identifier = f"00000000-0000-0000-0000-{number:012d}"
+        record = Record.create(identifier, self.library, self.path)
+        record.file["sha256"] = self.digest
+        record.data["history"] = [
+            {"seq": i, "event_id": f"event-{i}", "run_id": "test-run",
+             "at": at, "type": kind, "data": data}
+            for i, (kind, at, data) in enumerate(history, 1)
+        ]
+        return record
+
+    @staticmethod
+    def item(record, blocked=False):
+        return SimpleNamespace(record=record, blocked=blocked)
+
+    # @spec SPEC-007#REQ-001 @adr ADR-007#DEC-001
+    def test_decision_path_and_valid_optional_fields(self):
+        path = f".photoflow/photo-decisions/{self.digest}.json"
+        self.assertEqual(decision_path(self.digest), path)
+        self.assertEqual(read_decisions(self.fs, self.digest), {})
+        for invalid in (None, "ABC" * 21, "0" * 63, "/" + "a" * 63, "g" * 64):
+            with self.subTest(digest=invalid):
+                with self.assertRaises(ValueError):
+                    decision_path(invalid)
+        data = {
+            "favorite": {"value": None, "at": "2025-01-03T00:00:00+00:00"},
+            "trashed": {"value": False, "at": "2025-01-03T00:00:00Z"},
+        }
+        self.fs.put(path, encoded(data))
+        self.assertEqual(read_decisions(self.fs, self.digest), data)
+
+    # @spec SPEC-007#REQ-001 @adr ADR-007#DEC-001
+    def test_invalid_decision_file_shape_value_and_time_are_rejected(self):
+        at = "2025-01-03T00:00:00+00:00"
+        for value in (
+            [], {"unknown": {}}, {"favorite": 1}, {"favorite": {"at": at}},
+            {"favorite": {"value": 1, "at": at}},
+            {"trashed": {"value": None, "at": at}},
+            {"trashed": {"value": True, "at": "2025-01-03T00:00:00"}},
+            {"trashed": {"value": True, "at": 3}},
+            {"trashed": {"value": True, "at": "invalid"}},
+        ):
+            with self.subTest(value=value):
+                self.fs.put(decision_path(self.digest), encoded(value))
+                with self.assertRaises(ValueError):
+                    read_decisions(self.fs, self.digest)
+
+    # @spec SPEC-007#REQ-002 @adr ADR-007#DEC-002
+    def test_trash_manifest_preserves_path_and_suffix(self):
+        record = self.record(1)
+        record.path = "inbox/archive.a.JPG"
+        base = f".photoflow/trash/{record.id}"
+        self.assertEqual(trash_manifest(record), {
+            "original_path": "inbox/archive.a.JPG",
+            "media": f"{base}/original.JPG",
+            "sidecar": f"{base}/record.json",
+        })
+        self.assertTrue(is_new_occurrence(record))
+        record.data["lifecycle"] = "active"
+        self.assertFalse(is_new_occurrence(record))
+        record.data.pop("lifecycle")
+        record.data["last_processed_at"] = "2025-01-03T00:00:00Z"
+        self.assertFalse(is_new_occurrence(record))
+
+    # @spec SPEC-007#REQ-003 @adr ADR-007#DEC-001 @adr ADR-007#DEC-002 @adr ADR-007#DEC-003
+    def test_primary_field_wins_and_newest_missing_field_migrates(self):
+        at = "2025-01-01T00:00:00Z"
+        primary = {"favorite": {"value": False, "at": at}}
+        path = decision_path(self.digest)
+        self.fs.put(path, encoded(primary))
+        self.fs.put(DECISIONS + "/bad-name.json", b"unrelated")
+        older = self.record(1, [
+            ("trashed", "2025-01-02T00:00:00Z", {}),
+            ("metadata_edited", "2025-01-06T00:00:00Z", {"set": {"favorite": True}}),
+        ])
+        newer = self.record(2, [
+            ("restored", "2025-01-03T01:00:00+01:00", {}),
+            ("metadata_edited", "2025-01-05T00:00:00Z", {"set": {"favorite": True}}),
+        ])
+        blocked = self.record(3, [("trashed", "2025-01-07T00:00:00Z", {})])
+        batch = [self.item(older), self.item(newer), self.item(blocked, True)]
+        before = dict(self.fs.data)
+        migrated = library_decisions(self.fs, self.library, batch, dry_run=True)
+        self.assertEqual(self.fs.data, before)
+        self.assertEqual(migrated[self.digest], {
+            **primary,
+            "trashed": {"value": False, "at": "2025-01-03T01:00:00+01:00",
+                        "record_id": newer.id},
+        })
+        self.assertEqual(
+            library_decisions(self.fs, self.library, batch, dry_run=False), migrated
+        )
+        self.assertEqual(read_decisions(self.fs, self.digest), migrated[self.digest])
+
+    # @spec SPEC-007#REQ-003 @adr ADR-007#DEC-002 @adr ADR-007#DEC-003
+    def test_legacy_trash_digest_uses_stored_media_and_ignores_prior_content_era(self):
+        record = self.record(1, [
+            ("metadata_edited", "2025-01-01T00:00:00Z", {"set": {"favorite": True}}),
+            ("content_changed", "2025-01-02T00:00:00Z", {}),
+            ("metadata_edited", "2025-01-03T00:00:00Z", {"reset": ["favorite"]}),
+            ("metadata_edited", "2025-01-04T00:00:00Z", {"set": {"title": "Title"}}),
+            ("trashed", "2025-01-05T00:00:00Z", {}),
+        ])
+        record.file.pop("sha256")
+        record.data["lifecycle"] = "trashed"
+        manifest = trash_manifest(record)
+        self.fs.put(manifest["media"], b"photo")
+        self.fs.put(manifest["sidecar"], record.to_bytes())
+        decisions = library_decisions(self.fs, self.library, [], dry_run=True)
+        self.assertEqual(set(decisions), {self.digest})
+        self.assertTrue(decisions[self.digest]["trashed"]["value"])
+        self.assertIsNone(decisions[self.digest]["favorite"]["value"])
+        self.assertFalse(self.fs.exists(decision_path(self.digest)))
+
+    # @spec SPEC-007#REQ-003 @adr ADR-007#DEC-003
+    def test_historical_event_before_content_change_does_not_apply(self):
+        record = self.record(1, [
+            ("trashed", "2025-01-01T00:00:00Z", {}),
+            ("content_changed", "2025-01-02T00:00:00Z", {}),
+        ])
+        self.assertEqual(
+            library_decisions(self.fs, self.library, [self.item(record)], dry_run=False),
+            {},
+        )
+        self.assertFalse(self.fs.exists(decision_path(self.digest)))
