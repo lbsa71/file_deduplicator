@@ -1,0 +1,28 @@
+# Recover media placement from a persisted intent
+
+PhotoFlow journals each media move and sidecar relink, so another run can
+finish the same operation after interruption. The journal helper runs under
+the calling library's existing writer coordination.
+
+### Functional Requirements
+
+- **FR-001**: Before a move or relink, the helper MUST validate the source and destination media paths and reject an occupied different destination or a foreign source or target sidecar. Persist an exclusive per-operation intent with schema, library, source, target, old sidecar, expected digest and intended record before moving media.
+- **FR-002**: Recovery MUST validate journal and record identity, paths, planned destination and digest, and MUST refuse a foreign sidecar. If the destination already exists, verify its bytes and remove a lingering source only if both paths name the same inode on the same device and both bytes match. If only the source exists, verify it, move without overwrite and verify the destination. If neither exists or proof fails, raise and retain the intent.
+- **FR-003**: After verifying destination media, the helper MUST store its current signature in the destination sidecar, publish that sidecar, remove a distinct obsolete sidecar when present, then remove the completed intent. Replay the intended record history without adding another move event. Recovery processes JSON intent files, counts successful completions and stops on a conflict.
+
+## Acceptance examples
+
+- A legacy link/unlink interruption left two names for one inode. Recovery
+  verifies each and removes the old name before publishing the sidecar.
+- Two independent files with equal bytes present an ambiguous collision.
+  Keep both files and the journal.
+- A clean replay after a crash finishes the same record and retains one
+  move event. Running recovery again finds no completed intent to replay.
+
+## Source
+
+The [ingestion recovery guide](../../apps/photoflow/README.md#recovery-and-supported-storage)
+at `0e8d3a9` lines 261–275 specifies journal order, legacy replay and conflict
+handling. The [storage specification](../../apps/web/spec/03-storage.md#one-owner-of-writes)
+at that revision describes the shared write order. The original implementation
+and runner recovery tests supply the exact media and sidecar preconditions.

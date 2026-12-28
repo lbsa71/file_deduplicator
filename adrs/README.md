@@ -9,3 +9,6 @@ Record decisions in ADR-NNN.md and link the requirements they govern.
 - [Validate page pairing before using browser adapters](ADR-004.md)
 
 Earlier [web decisions](../apps/web/spec/README.md) remain in their original directory.
+
+- [Isolate imported source caching from authoritative files](ADR-005.md)
+- [Replay one intended move and sidecar publication](ADR-006.md)

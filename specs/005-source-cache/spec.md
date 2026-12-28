@@ -1,0 +1,28 @@
+# Reuse validated source JSON
+
+The source cache stores disposable copies of imported JSON and its digest.
+The source file and its preserved observations remain authoritative. This
+contract covers the cache adapter. Source rereads, pass-wide statistics and
+the decision to save a cache belong to the ingest caller.
+
+### Functional Requirements
+
+- **FR-001**: The cache MUST route a path to one of 256 shards using the first two lowercase hexadecimal digits of the SHA-256 of its UTF-8 bytes. Load each shard lazily at most once per cache instance. Use an empty shard for an absent file and warn and ignore an unreadable or malformed shard, an unsupported schema or a different library ID.
+- **FR-002**: A cache hit MUST require a mapping entry, the complete matching stat signature, an object document, a lowercase 64-digit SHA-256 string and a matching canonical checksum of the digest and document. Report invalid matching entries as warnings and misses. Return only the stored source digest and document for a hit.
+- **FR-003**: Putting a source MUST record its complete signature, digest, document and checksum and mark the shard dirty only when the stored entry changes. Saving MUST write only dirty shards in name order, with schema version 1 and library identity, and count successful writes. Warn on a failed shard write and continue with other shards.
+
+## Acceptance examples
+
+- A cache for another library does not supply a document. The cache keeps
+  an empty in-memory shard and records a warning.
+- A timestamp-identical file with a different inode misses the cache.
+- A checksum mismatch is a miss even for an otherwise valid document. The
+  caller can reread the source.
+- Updating one path leaves other shard files and the original source bytes alone.
+
+## Source
+
+The [ingestion guide](../../apps/photoflow/README.md#one-pass) at `0e8d3a9`
+lines 198–206 describes the cache requirements. The same revision's cache
+module records shard names and entry format. The existing runner tests cover
+corruption, foreign identities, unchanged passes and original rereads.
