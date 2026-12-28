@@ -253,3 +253,5 @@ before journaling and reuse its stat signature only while it stays current.
 For page pairing, mutate the original envelope in the tab adapter and check
 the exact outgoing request. Retain the validated account and code locally
 before the first asynchronous call. Rerun the isolated and legacy suites.
+
+Cite the snapshot at the assignment identified by the contract review.

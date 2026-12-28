@@ -21,6 +21,7 @@ export async function pairFromPage(message, sender, { tabs, identity, pair }) {
   // @spec SPEC-004#REQ-002 @adr ADR-004#DEC-002
   if (!message || typeof message !== "object" || Array.isArray(message))
     throw fail("PAIR_CODE");
+  // @spec SPEC-004#REQ-002 @spec SPEC-004#REQ-003 @adr ADR-004#DEC-002
   const { code, account } = message;
   // @spec SPEC-004#REQ-002 @adr ADR-004#DEC-002
   if (
