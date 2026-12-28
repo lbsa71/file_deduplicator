@@ -23,6 +23,8 @@ Only uppercase requirement keywords carry the meanings in
    production origin. The save returns that same origin after storage succeeds.
 5. A null value errors at the type gate. An HTTP URL or an HTTPS URL with a
    non-root path errors at the parsed-component gate.
+6. Saving a valid address resolves with its normalized origin only after the
+   update succeeds. That return value is the same address the helper stored.
 
 ### Functional Requirements
 

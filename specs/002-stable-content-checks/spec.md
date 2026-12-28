@@ -4,6 +4,14 @@ PhotoFlow uses the complete bytes to establish content identity and to verify
 potential duplicate matches. The protection also applies when a comparison
 finds a difference.
 
+### Filesystem boundary
+
+This module receives blocking, buffered regular-file reads through
+`FileSystem.open_binary`. A successful read fills the requested size or
+returns the remaining bytes at end of file. PhotoFlow's local adapter opens
+a regular file in buffered binary mode. Socket, nonblocking and other
+short-read streams are outside this contract.
+
 ### Functional Requirements
 
 - **FR-001**: A stability check MUST compare the current complete stat signature with the supplied signature and raise `ChangedError` on a mismatch.

@@ -4,6 +4,9 @@ This contract covers the background extension helper for page-based pairing.
 It uses supplied browser and pairing adapters. The pairing exchange and the
 web page's response to the user sit outside this helper.
 
+Rejecting either sender metadata or input must leave tab listing, identity
+lookup and pairing untouched. Tests record each adapter call independently.
+
 ### Functional Requirements
 
 - **FR-001**: Before accessing Google tabs, the helper MUST require a parsed HTTPS sender URL with no username or password, production origin `https://photos.lbsa71.net` or hostname `localhost`, frame ID zero and an integer sender tab ID. A URL that parses successfully but fails one of the sender checks MUST produce `PAIR_ENDPOINT`. If the URL parser throws, the helper MUST propagate that parser error before calling any adapter.
