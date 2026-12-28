@@ -39,7 +39,8 @@ the supported actions and modes.
   search and filters when they are present. Query
   filter values remain identical when that saved view or a photo link is parsed.
 
-Opening a saved view resets transient navigation. It keeps both the explicit filter values and the ordinary collection scope, including a favourite filter that conflicts with the favourite collection.
+A saved view produces a new collection URL. It clears a previous photo
+selection as well as a sign-in URL and its return destination. It keeps both the explicit filter values and the ordinary collection scope, including a favourite filter that conflicts with the favourite collection.
 
 ## Source
 

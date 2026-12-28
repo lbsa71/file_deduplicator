@@ -33,7 +33,7 @@ and leaves foreign sidecars intact. The journal does not re-run discovery.
   the conflict and restore the original state of the first target. The
   pending intents can then both finish.
 
-An existing intent file must survive a journal-name collision. If replay encounters a conflicting first intent, a later valid intent remains pending. Exercise failures before publishing the sidecar, removing the old sidecar and removing the journal.
+An existing intent file must survive a journal-name collision. If replay encounters a conflicting first intent, it must retain that intent and end the pass before reading a later valid intent. Exercise failures before publishing the sidecar, removing the old sidecar and removing the journal.
 
 ## Source
 

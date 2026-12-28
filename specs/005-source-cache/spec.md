@@ -29,7 +29,8 @@ filesystem port. A miss returns no document.
   signature together with the document, digest and checksum. A new entry
   has the same complete format.
 
-The two hex digits are derived independently for each UTF-8 path. Existing shard read errors warn once per cache instance. The stored key is the checksum over the source digest and object.
+The two hex digits are derived independently for each UTF-8 path. Fixture
+construction uses that naming rule and writes the expected schema directly. Existing shard read errors warn once per cache instance. The stored key is the checksum over the source digest and object.
 
 ## Source
 
