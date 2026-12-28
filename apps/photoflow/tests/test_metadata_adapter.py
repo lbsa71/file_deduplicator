@@ -18,6 +18,19 @@ class FakePaths:
 
 
 class ExifToolTests(unittest.TestCase):
+    # @spec SPEC-010#REQ-001 @spec SPEC-010#REQ-002 @adr ADR-010#DEC-001 @adr ADR-010#DEC-002
+    @patch('photoflow.adapters.subprocess.run')
+    def test_unrequested_batch_row_is_ignored_and_individual_row_error_surfaces(self, run):
+        run.side_effect = [subprocess.CompletedProcess([], 0, '13.0\n'),
+            subprocess.CompletedProcess([], 0, '[{"SourceFile":"/another/a.jpg","Value":1}]'),
+            subprocess.CompletedProcess([], 0, '[{"ExifTool:Error":"individual read failed"}]')]
+        reader = ExifToolReader(FakePaths())
+        reader.prepare(['a.jpg'])
+        with self.assertRaisesRegex(ValueError, 'individual read failed'):
+            reader.read('a.jpg')
+        self.assertEqual(run.call_count, 3)
+        self.assertEqual(run.call_args.args[0][-1], '/library/a.jpg')
+
     # @spec SPEC-010#REQ-001 @adr ADR-010#DEC-001
     @patch('photoflow.adapters.subprocess.run')
     def test_individual_read_rejects_object_and_wrong_cardinality(self, run):

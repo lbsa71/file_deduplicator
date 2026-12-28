@@ -96,6 +96,18 @@ class OfflineGeocoderTests(unittest.TestCase):
                     self.run_tool.assert_not_called()
 
     # @spec SPEC-009#REQ-003 @adr ADR-009#DEC-002
+    def test_batch_raises_after_first_valid_observation_if_later_output_is_missing_or_invalid(self):
+        provider = self.geocoder.ExifToolGeocoder(database="/mock/geo")
+        locations = [{"latitude": 59.3, "longitude": 18},
+                     {"latitude": -11, "longitude": -10.5}]
+        for later, error in (("", "result count"), (" [null]", "Unexpected geolocation output")):
+            with self.subTest(later=later):
+                stdout = '[{"GeolocationCity":"Stockholm"}]' + later
+                self.run_tool.return_value = subprocess.CompletedProcess([], 0, stdout, "")
+                with self.assertRaisesRegex(ValueError, error):
+                    provider.lookup_many(locations)
+
+    # @spec SPEC-009#REQ-003 @adr ADR-009#DEC-002
     def test_rejects_process_errors_and_incomplete_batches(self):
         provider = self.geocoder.ExifToolGeocoder(database="/mock/geo")
         locations = [{"latitude": 59.3, "longitude": 18}]

@@ -203,7 +203,10 @@ test("an invalid one-time code or account fails before reading tabs", async () =
   };
   assert.deepEqual(
     await pairFromPage(
-      { code: "x".repeat(43), account: "expected" },
+      Object.assign(Object.create(null), {
+        code: "x".repeat(43),
+        account: "expected",
+      }),
       sender,
       ports,
     ),
@@ -223,6 +226,7 @@ test("an invalid one-time code or account fails before reading tabs", async () =
     undefined,
     [],
     Object.assign([], { code: "x".repeat(43), account: "expected" }),
+    Object.assign(new Date(0), { code: "x".repeat(43), account: "expected" }),
     arrayEnvelope,
     "invalid",
     { code: "x".repeat(42), account: "expected" },

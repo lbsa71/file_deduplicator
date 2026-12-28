@@ -314,3 +314,10 @@ localhost port and retain partial batch rows when ExifTool reports status 1.
 Include the shared origin validator in the pairing review's source evidence.
 Inspect the geocoder exception explicitly and cover non-array batch output
 with an independent individual read.
+
+## Reject non-record pairing envelopes
+
+Reproduce the contract counterexample with a populated Date object. Validate
+the envelope before reading its fields or contacting the browser adapters.
+Check that a plain null-prototype envelope still reaches pairing. Also
+verify late geocoder failure and exact ExifTool input-to-row matching.
