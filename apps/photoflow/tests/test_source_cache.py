@@ -150,3 +150,41 @@ class SourceCacheTests(unittest.TestCase):
         self.assertIsNone(self.cache.get(self.source, self.signature))
         self.assertEqual(len(self.summary.warnings), 1)
         self.assertIn(self.source, self.summary.warnings[0])
+
+    # @spec SPEC-005#REQ-001 @adr ADR-005#DEC-001
+    def test_boolean_or_over_nested_shard_is_ignored(self):
+        path = self.shard(self.source)
+        for malformed in (
+            encoded({**self.payload(), "schema_version": True}),
+            b"[" * 10_000,
+        ):
+            with self.subTest(prefix=malformed[:12]):
+                self.fs.put(path, malformed)
+                self.summary.warnings.clear()
+                self.assertIsNone(SourceCache(self.fs, "test-library", self.summary)
+                                  .get(self.source, self.signature))
+                self.assertEqual(len(self.summary.warnings), 1)
+
+    # @spec SPEC-005#REQ-003 @adr ADR-005#DEC-001 @adr ADR-005#DEC-003
+    def test_repeated_save_retries_only_the_failed_shard(self):
+        names = [self.source, "inbox/a-different-source.json"]
+        paths = sorted(self.shard(name) for name in names)
+        self.assertNotEqual(*paths)
+        for name in names:
+            self.cache.put(name, self.signature, self.value)
+        original = self.fs.atomic_write
+
+        def fail_first(path, *args, **kwargs):
+            if path == paths[0]:
+                raise OSError("failed shard")
+            return original(path, *args, **kwargs)
+
+        with patch.object(self.fs, "atomic_write", side_effect=fail_first) as save:
+            self.cache.save()
+            self.assertEqual([call.args[0] for call in save.call_args_list], paths)
+        self.assertEqual(self.summary.source_cache_writes, 1)
+        with patch.object(self.fs, "atomic_write", wraps=original) as retry:
+            self.cache.save()
+            self.cache.save()
+            self.assertEqual([call.args[0] for call in retry.call_args_list], paths[:1])
+        self.assertEqual(self.summary.source_cache_writes, 2)

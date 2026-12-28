@@ -10,7 +10,9 @@ class SourceCache:
     # @spec SPEC-005#REQ-001 @adr ADR-005#DEC-001
     def __init__(self, fs, library_id, summary):
         self.fs, self.library_id, self.summary = fs, library_id, summary
-        self.buckets, self.dirty = {}, set()
+        self.buckets = {}
+        # @spec SPEC-005#REQ-003 @adr ADR-005#DEC-003
+        self.dirty = set()
 
     # @spec SPEC-005#REQ-001 @adr ADR-005#DEC-001
     def _bucket(self, path):
@@ -21,13 +23,15 @@ class SourceCache:
             try:
                 if self.fs.exists(cache_path):
                     value = json.loads(self.fs.read_bytes(cache_path))
-                    if (not isinstance(value, dict) or value.get('schema_version') != 1
+                    if (not isinstance(value, dict)
+                            or type(value.get('schema_version')) is not int
+                            or value['schema_version'] != 1
                             or value.get('library_id') != self.library_id
                             or not isinstance(value.get('entries'), dict)):
                         raise ValueError('invalid cache schema or library identity')
                     entries = value['entries']
             # @spec SPEC-005#REQ-001 @adr ADR-005#DEC-001
-            except (OSError, ValueError) as error:
+            except (OSError, ValueError, RecursionError) as error:
                 self.summary.warnings.append(f'source_cache_ignored: {cache_path}: {error}')
             self.buckets[name] = entries
         return name, self.buckets[name]
@@ -44,7 +48,7 @@ class SourceCache:
             valid = (isinstance(document, dict) and isinstance(sha, str) and len(sha) == 64
                      and all(c in '0123456789abcdef' for c in sha)
                      and value.get('key') == input_key([sha, document]))
-        except (TypeError, ValueError):
+        except (TypeError, ValueError, RecursionError):
             valid = False
         # @spec SPEC-005#REQ-002 @adr ADR-005#DEC-002
         if not valid:
@@ -72,6 +76,8 @@ class SourceCache:
                 self.fs.atomic_write(path, encoded({'schema_version': 1,
                     'library_id': self.library_id, 'entries': self.buckets[name]}))
                 self.summary.source_cache_writes += 1
+                # @spec SPEC-005#REQ-003 @adr ADR-005#DEC-003
+                self.dirty.remove(name)
             # @spec SPEC-005#REQ-003 @adr ADR-005#DEC-003
-            except (OSError, ValueError) as error:
+            except (OSError, ValueError, RecursionError) as error:
                 self.summary.warnings.append(f'source_cache_write_failed: {path}: {error}')

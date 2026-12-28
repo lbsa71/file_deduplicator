@@ -139,3 +139,11 @@ stops at the first matching tab, retain explicit route filters, and check
 the stored endpoint through a failed pairing. For cache and recovery, use
 independent fixtures for shard routing, unreadable entries, intent
 collisions and interruption at publication steps.
+
+## Cache regression
+
+The cache review in `ba212ab` exposed permissive schema comparison, a parser
+recursion failure that bypassed the cache miss, and duplicate writes after a
+successful save. Reproduce all three cases on memory storage, then validate
+the parsed version precisely, catch the parser failure, and clear each
+successful dirty flag. Verify that a failed shard remains retryable.
