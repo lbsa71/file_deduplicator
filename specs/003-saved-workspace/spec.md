@@ -29,7 +29,8 @@ the supported actions and modes.
 - Adding `Doe, Jane` on its own line adds one label. A blank Replace and a Reset
   have different payloads.
 - Selecting favourite No sets false explicitly. Reset removes the override.
-  A missing destination gives an error before a move can be previewed.
+  The operation builder raises for a missing destination instead of returning
+  a move payload.
 - A saved view for a folder, Trash and favourite photos opens on Trash, retains
   the two remaining scope constraints and starts on the first page.
 
