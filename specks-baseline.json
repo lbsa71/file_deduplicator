@@ -136,11 +136,8 @@
     },
     {
       "path": "apps/photoflow/photoflow/metrics.py",
-      "rules": [
-        "spec",
-        "adr"
-      ],
-      "exception": "UNREVIEWED"
+      "rules": [],
+      "exception": null
     },
     {
       "path": "apps/photoflow/photoflow/model.py",
