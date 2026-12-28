@@ -19,7 +19,8 @@ lookup and pairing untouched. Tests record each adapter call independently.
   `https://localhost:8099`. A claimed origin in the message is ignored.
 - Reject an untrusted sender or malformed code before listing tabs. Record
   both the error and zero calls to the tab, identity and pair adapters when
-  the sender URL cannot be parsed.
+  the sender URL cannot be parsed. A deterministic parser failure fixture can
+  prove error identity as well as adapter isolation.
 - When the first tab is signed in to a different account and the second matches,
   pair with the second. If all accounts differ, issue no pairing request.
 

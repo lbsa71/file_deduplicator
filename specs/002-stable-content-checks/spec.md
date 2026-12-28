@@ -16,7 +16,8 @@ short-read streams are outside this contract.
 
 - **FR-001**: A stability check MUST compare the current complete stat signature with the supplied signature and raise `ChangedError` on a mismatch.
 - **FR-002**: Fingerprinting MUST return the lowercase SHA-256 digests of the whole byte stream and its first 1,024 bytes, in that order. If a prior signature is supplied, check it before opening the stream. Check the starting signature again before returning the digests.
-- **FR-003**: Byte comparison MUST return true only for identical complete media bytes, detect unequal lengths and differing bytes, and reject a signature change on either side before returning any result.
+- **FR-003**: Byte comparison MUST return true only for identical complete media bytes and MUST detect unequal lengths and differing bytes.
+- **FR-004**: Byte comparison MUST reject a signature change on either side before returning any result, including after finding unequal bytes.
 
 ## Acceptance examples
 

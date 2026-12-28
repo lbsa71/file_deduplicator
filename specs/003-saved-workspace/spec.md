@@ -11,8 +11,10 @@ It also receives the form's initial blank value for a move or a date. The
 serializer is not a request validator. Its generic action and mode branches
 pass through the identifiers to the server's validation, and the favourite
 branch treats any non-reset value other than `yes` as false. The empty-value rule applies before dispatch for every label mode except
-Reset and Replace. An unsupported mode with a nonempty label reaches the
-server with its original identifier. An unsupported mode with no labels
+Reset and Replace. For nonempty labels, the serializer sets the computed
+property named by the mode. If an unsupported mode equals `action`, that
+computed property replaces the discriminator and the server rejects the
+resulting operation. An unsupported mode with no labels
 reports the same missing-label error as Add and Remove. The form only offers
 the supported actions and modes.
 
