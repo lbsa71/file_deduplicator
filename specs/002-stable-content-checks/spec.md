@@ -37,6 +37,8 @@ short-read streams are outside this contract.
   bytes, and the test checks that the path signature changed. The in-memory
   filesystem closes those snapshots at the end of the read.
   A stale starting signature prevents the file from opening.
+- When the opened streams contain different bytes, changing either path
+  after both opens still raises a signature error.
 - A stream read failure reaches the caller instead of producing a digest or
   a comparison. The filesystem context closes any open stream.
 

@@ -25,6 +25,8 @@ the decision to save a cache belong to the ingest caller.
   both updated consistently and the signature still matches, the cache
   returns the updated document, including fields it does not interpret.
 - Updating one path leaves other shard files and the original source bytes alone.
+  Replacing an existing entry with a changed signature persists the new
+  signature together with the document, digest and checksum.
 
 The two hex digits are derived independently for each UTF-8 path. Existing shard read errors warn once per cache instance. The stored key is the checksum over the source digest and object.
 

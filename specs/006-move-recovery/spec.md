@@ -4,6 +4,11 @@ PhotoFlow journals each media move and sidecar relink, so another run can
 finish the same operation after interruption. The journal helper runs under
 the calling library's existing writer coordination.
 
+The old-sidecar path is the occurrence already associated by discovery. It
+can differ from the adjacent source sidecar after external relocation. The
+journal validates an existing old sidecar against the intended record ID
+and leaves foreign sidecars intact. The journal does not re-run discovery.
+
 ### Functional Requirements
 
 - **FR-001**: Before a move or relink, the helper MUST validate the source and destination media paths and reject an occupied different destination or a foreign source or target sidecar. Persist an exclusive per-operation intent with schema, library, source, target, old sidecar, expected digest and intended record before moving media.
