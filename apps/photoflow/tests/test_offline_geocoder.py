@@ -13,6 +13,7 @@ class OfflineGeocoderTests(unittest.TestCase):
     # @spec SPEC-009#REQ-001 @adr ADR-009#DEC-001
     def setUp(self):
         self.payloads = {"Geolocation.dat": b"data", "Geolocation.pm": b"module"}
+        self.explicit_payloads = {"Geolocation.dat": b"local", "Geolocation.pm": b"adapter"}
         self.geocoder = geocoder
         self.exe = "/mock/bin/exiftool"
         self.dataset_reads = []
@@ -22,11 +23,13 @@ class OfflineGeocoderTests(unittest.TestCase):
                 return path
 
             def exists(path):
-                return path.name in self.payloads
+                files = self.explicit_payloads if str(path.parent) == "/mock/geo" else self.payloads
+                return path.name in files
 
             def read_bytes(path):
                 self.dataset_reads.append(str(path))
-                return self.payloads[path.name]
+                files = self.explicit_payloads if str(path.parent) == "/mock/geo" else self.payloads
+                return files[path.name]
 
         self.enterContext(patch.object(geocoder, "Path", FakePath))
         self.search = self.enterContext(patch.object(geocoder.shutil, "which", return_value=self.exe))
@@ -42,20 +45,20 @@ class OfflineGeocoderTests(unittest.TestCase):
         self.assertEqual(provider.version, prefix + sha256(b"datamodule").hexdigest())
         self.dataset_reads.clear()
         explicit = self.geocoder.ExifToolGeocoder(database="/mock/geo")
-        self.assertEqual(explicit.version, provider.version)
+        self.assertEqual(explicit.version, prefix + sha256(b"localadapter").hexdigest())
         self.assertEqual(self.dataset_reads, ["/mock/geo/Geolocation.dat", "/mock/geo/Geolocation.pm"])
         for name in ("Geolocation.dat", "Geolocation.pm"):
             original = self.payloads[name]
             self.payloads[name] = b"replacement"
             self.assertNotEqual(self.geocoder.ExifToolGeocoder().version, provider.version)
             self.payloads[name] = original
-        del self.payloads["Geolocation.pm"]
+        del self.explicit_payloads["Geolocation.pm"]
         self.search.return_value = None
         provider = self.geocoder.ExifToolGeocoder("explicit", "/mock/geo")
         self.assertEqual(provider.executable, "explicit")
         self.assertEqual(str(provider.database), "/mock/geo")
-        self.assertEqual(provider.version, prefix + sha256(b"data").hexdigest())
-        del self.payloads["Geolocation.dat"]
+        self.assertEqual(provider.version, prefix + sha256(b"local").hexdigest())
+        del self.explicit_payloads["Geolocation.dat"]
         with self.assertRaisesRegex(ValueError, "database missing"):
             self.geocoder.ExifToolGeocoder(database="/mock/geo")
         self.run_tool.assert_not_called()
@@ -94,9 +97,9 @@ class OfflineGeocoderTests(unittest.TestCase):
                 ("/mock/geo", 59.3, "18" + delimiter + "extra"),
             ):
                 with self.subTest(directory=directory, latitude=latitude, longitude=longitude):
-                    provider = self.geocoder.ExifToolGeocoder(database=directory)
                     # @spec SPEC-009#REQ-002 @adr ADR-009#DEC-002
                     with self.assertRaises(ValueError) as error:
+                        provider = self.geocoder.ExifToolGeocoder(database=directory)
                         provider.lookup_many([{"latitude": latitude, "longitude": longitude}])
                     self.assertIn("line break", str(error.exception))
                     self.run_tool.assert_not_called()

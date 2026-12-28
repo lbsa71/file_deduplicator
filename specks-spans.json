@@ -25,6 +25,9 @@
   ],
   "packages/google-photos/test/page-pairing.test.js": [
     193,
-    329
+    341
+  ],
+  "packages/google-photos/test/worker-origin.test.js": [
+    164
   ]
 }

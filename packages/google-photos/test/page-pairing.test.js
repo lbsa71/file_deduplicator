@@ -255,23 +255,35 @@ test("each invalid field fails with valid sender metadata and other field", asyn
   ];
   for (const [field, shape, value] of invalidFields) {
     await t.test(`${field} ${shape}`, async () => {
-      const { ports, calls, inspected } = harness();
-      let tabsRead = 0;
-      ports.tabs = async () => {
-        tabsRead++;
-        return [{ id: 5 }];
-      };
-      await assert.rejects(
-        pairFromPage(
-          { ...valid, [field]: value },
-          { url: "https://localhost:8099/photos", frameId: 0, tab: { id: 9 } },
-          ports,
-        ),
-        { diagnostic: { code: "PAIR_CODE" }, message: "Page pairing stopped" },
-      );
-      assert.equal(tabsRead, 0);
-      assert.deepEqual(inspected, []);
-      assert.deepEqual(calls, []);
+      for (const prototype of [Object.prototype, null]) {
+        const { ports, calls, inspected } = harness();
+        let tabsRead = 0;
+        ports.tabs = async () => {
+          tabsRead++;
+          return [{ id: 5 }];
+        };
+        const message = Object.assign(Object.create(prototype), valid, {
+          [field]: value,
+        });
+        await assert.rejects(
+          pairFromPage(
+            message,
+            {
+              url: "https://localhost:8099/photos",
+              frameId: 0,
+              tab: { id: 9 },
+            },
+            ports,
+          ),
+          {
+            diagnostic: { code: "PAIR_CODE" },
+            message: "Page pairing stopped",
+          },
+        );
+        assert.equal(tabsRead, 0);
+        assert.deepEqual(inspected, []);
+        assert.deepEqual(calls, []);
+      }
     });
   }
 });

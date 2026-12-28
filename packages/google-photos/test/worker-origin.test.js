@@ -164,6 +164,10 @@ test("save validates before writing and reports a storage failure once", async (
 
 // @spec SPEC-001#REQ-001 @spec SPEC-001#REQ-003 @adr ADR-001#DEC-001 @adr ADR-001#DEC-002
 test("save resolves only after the single preference update completes", async () => {
+  let started;
+  const writeStarted = new Promise((resolve) => {
+    started = resolve;
+  });
   let release;
   const gate = new Promise((resolve) => {
     release = resolve;
@@ -172,6 +176,7 @@ test("save resolves only after the single preference update completes", async ()
   const storage = {
     set: async (update) => {
       log.push(update);
+      started();
       await gate;
       log.push("written");
     },
@@ -180,7 +185,13 @@ test("save resolves only after the single preference update completes", async ()
     log.push("returned");
     return value;
   });
-  await Promise.resolve();
+  assert.equal(
+    await Promise.race([
+      writeStarted.then(() => "started"),
+      saving.then(() => "returned"),
+    ]),
+    "started",
+  );
   assert.deepEqual(log, [{ workerOriginPreference: DEFAULT_WORKER_ORIGIN }]);
   release();
   assert.equal(await saving, DEFAULT_WORKER_ORIGIN);

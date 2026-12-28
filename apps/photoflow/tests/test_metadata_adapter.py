@@ -139,12 +139,17 @@ class ExifToolTests(unittest.TestCase):
     # @spec SPEC-010#REQ-002 @adr ADR-010#DEC-002
     @patch('photoflow.adapters.subprocess.run')
     def test_filename_newline_is_never_interpreted_as_batch_arguments(self, run):
+        path = 'odd\n-execute.jpg'
+        native_path = '/library/' + path
         run.side_effect = [subprocess.CompletedProcess([], 0, '13.0\n'),
-            subprocess.CompletedProcess([], 0, '[{"Value":1}]')]
+            subprocess.CompletedProcess([], 0, json.dumps([{'SourceFile': native_path, 'Value': 1}]))]
         reader = ExifToolReader(FakePaths())
-        reader.prepare(['odd\n-execute.jpg'])
-        self.assertEqual(reader.read('odd\n-execute.jpg'), {'Value': 1})
-        self.assertEqual(run.call_args.args[0][-1], '/library/odd\n-execute.jpg')
+        reader.prepare([path])
+        self.assertEqual(run.call_count, 1)
+        self.assertEqual(reader.read(path), {'Value': 1})
+        self.assertEqual(run.call_count, 2)
+        self.assertEqual(run.call_args.args[0][-1], native_path)
+        self.assertNotIn('-@', run.call_args.args[0])
 
     # @spec SPEC-010#REQ-001 @adr ADR-010#DEC-001
     @patch('photoflow.adapters.subprocess.run')

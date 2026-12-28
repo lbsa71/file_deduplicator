@@ -325,3 +325,7 @@ verify late geocoder failure and exact ExifTool input-to-row matching.
 Test each invalid account and code independently. Observe which dataset
 files the geocoder reads and distinguish an individual row error from a
 subprocess error. The latest review packets remain in the ratings ledger.
+
+Wait for the storage fake's write-start signal instead of assuming one
+microtask turn. Use distinct database contents, both permitted message
+prototypes, and a skipped media path with path-specific metadata.
