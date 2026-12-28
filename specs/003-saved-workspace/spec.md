@@ -5,8 +5,9 @@ A batch edit describes a change for the selected photos. These requirements
 cover the web client's conversion of saved queries and form input. The batch
 server owns operation validation, target selection and revision checks.
 
-The form supplies the action, label mode and favourite choice from its
-controls. The serializer assumes that form vocabulary for FR-001 and FR-002.
+The form supplies the action, label field, mode and favourite choice. Its
+label fields are Tags, People, Albums and Place hierarchy. The Place
+hierarchy control offers Replace and Reset. The serializer assumes that form vocabulary for FR-001 and FR-002.
 It also receives the form's initial blank value for a move or a date. The
 serializer is not a request validator. Its generic action and mode branches
 pass through the identifiers to the server's validation, and the favourite

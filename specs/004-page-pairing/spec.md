@@ -20,7 +20,8 @@ lookup and pairing untouched. Tests record each adapter call independently.
 - Reject an untrusted sender or malformed code before listing tabs. Pairing
   input tests use a valid sender and independently record all three adapters.
   Account identifiers are opaque and match exactly. A whitespace-only
-  value passes the shape gate and still requires a matching observed account. Record
+  value passes the shape gate and still requires a matching observed account.
+  Verify that tab listing starts for this shape-valid account. Record
   both the error and zero calls to the tab, identity and pair adapters when
   the sender URL cannot be parsed. A deterministic parser failure fixture can
   prove error identity as well as adapter isolation.
