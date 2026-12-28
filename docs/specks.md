@@ -125,3 +125,11 @@ input and reset all call logs before trying invalid input.
 
 Close the in-memory file snapshots, test opaque account matching and compare
 parsed view and photo filters directly with the supplied filters.
+
+## Ingestion cache and move journal
+
+The baseline inventory remains the source for selecting legacy code. Within
+ingestion, the source cache and move journal can be characterized independently.
+Reuse the memory filesystem and fake IDs. Cover cache misses, shard writes and
+replay preconditions directly, then run the ordinary ingestion suite to verify
+the caller continues to compose those operations correctly.

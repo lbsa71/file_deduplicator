@@ -155,11 +155,8 @@
     },
     {
       "path": "apps/photoflow/photoflow/moves.py",
-      "rules": [
-        "spec",
-        "adr"
-      ],
-      "exception": "UNREVIEWED"
+      "rules": [],
+      "exception": null
     },
     {
       "path": "apps/photoflow/photoflow/places.py",
@@ -187,11 +184,8 @@
     },
     {
       "path": "apps/photoflow/photoflow/source_cache.py",
-      "rules": [
-        "spec",
-        "adr"
-      ],
-      "exception": "UNREVIEWED"
+      "rules": [],
+      "exception": null
     },
     {
       "path": "apps/photoflow/photoflow/stages.py",

@@ -1,0 +1,114 @@
+"""Exercise cache persistence and rejection with an in-memory filesystem."""
+
+from dataclasses import replace
+from hashlib import sha256
+import json
+import unittest
+from unittest.mock import patch
+
+from photoflow.model import Summary, encoded, input_key
+from photoflow.source_cache import SourceCache
+from tests.fakes import MemoryFS
+
+
+class SourceCacheTests(unittest.TestCase):
+    def setUp(self):
+        self.fs = MemoryFS()
+        self.source = "inbox/a.jpg.json"
+        self.original = b'{"unknown":[1,2]}'
+        self.fs.put(self.source, self.original)
+        self.signature = self.fs.stat(self.source)
+        self.value = {"sha256": sha256(self.original).hexdigest(),
+                      "document": {"unknown": [1, 2]}}
+        self.summary = Summary("test-run")
+        self.cache = SourceCache(self.fs, "test-library", self.summary)
+
+    def shard(self, name):
+        return f".photoflow/source-cache/{sha256(name.encode()).hexdigest()[:2]}.json"
+
+    def payload(self, changes=None):
+        entry = {
+            "signature": self.signature.to_dict(), **self.value,
+            "key": input_key([self.value["sha256"], self.value["document"]]),
+        }
+        entry.update(changes or {})
+        return {"schema_version": 1, "library_id": "test-library",
+                "entries": {self.source: entry}}
+
+    # @spec SPEC-005#REQ-001 @spec SPEC-005#REQ-002 @adr ADR-005#DEC-001 @adr ADR-005#DEC-002
+    def test_reads_shard_once_and_requires_whole_signature(self):
+        shard = self.shard(self.source)
+        self.fs.put(shard, encoded(self.payload()))
+        with patch.object(self.fs, "read_bytes", wraps=self.fs.read_bytes) as read:
+            self.assertEqual(self.cache.get(self.source, self.signature), self.value)
+            self.assertEqual(self.cache.get(self.source, self.signature), self.value)
+            read.assert_called_once_with(shard)
+        other_inode = replace(self.signature, inode=self.signature.inode + 1)
+        self.assertIsNone(self.cache.get(self.source, other_inode))
+        self.assertEqual(self.summary.warnings, [])
+
+    # @spec SPEC-005#REQ-001 @adr ADR-005#DEC-001
+    def test_missing_is_empty_and_invalid_shard_warns_once(self):
+        self.assertIsNone(self.cache.get(self.source, self.signature))
+        self.assertEqual(self.summary.warnings, [])
+        shard = self.shard(self.source)
+        payload = self.payload()
+        for invalid in (
+            b'{broken', b'[]', encoded({**payload, "schema_version": 2}),
+            encoded({**payload, "library_id": "foreign"}),
+            encoded({**payload, "entries": []}),
+        ):
+            with self.subTest(data=invalid):
+                self.fs.put(shard, invalid)
+                self.summary.warnings.clear()
+                cache = SourceCache(self.fs, "test-library", self.summary)
+                self.assertIsNone(cache.get(self.source, self.signature))
+                self.assertIsNone(cache.get(self.source, self.signature))
+                self.assertEqual(len(self.summary.warnings), 1)
+                self.assertIn(shard, self.summary.warnings[0])
+
+    # @spec SPEC-005#REQ-002 @adr ADR-005#DEC-002
+    def test_matching_entry_misses_if_its_payload_cannot_be_verified(self):
+        shard = self.shard(self.source)
+        for changes in (
+            {"sha256": "a" * 63}, {"sha256": "A" * 64}, {"sha256": None},
+            {"document": []}, {"document": {"unknown": 42}},
+            {"document": {"unknown": float("nan")}}, {"key": "wrong"},
+        ):
+            with self.subTest(changes=changes):
+                self.fs.put(shard, json.dumps(self.payload(changes)).encode())
+                self.summary.warnings.clear()
+                cache = SourceCache(self.fs, "test-library", self.summary)
+                self.assertIsNone(cache.get(self.source, self.signature))
+                self.assertEqual(len(self.summary.warnings), 1)
+                self.assertIn(self.source, self.summary.warnings[0])
+
+    # @spec SPEC-005#REQ-003 @adr ADR-005#DEC-001 @adr ADR-005#DEC-003
+    def test_unchanged_shard_is_untouched_and_later_write_continues_after_failure(self):
+        original_shard = self.shard(self.source)
+        original_payload = encoded(self.payload())
+        self.fs.put(original_shard, original_payload)
+        self.cache.put(self.source, self.signature, self.value)
+        names = ["inbox/b.jpg.json", "inbox/c.jpg.json"]
+        paths = sorted(self.shard(name) for name in names)
+        self.assertEqual(len(set(paths + [original_shard])), 3)
+        for name in reversed(names):
+            self.cache.put(name, self.signature, self.value)
+        writes = []
+
+        def observe_write(operation, destination):
+            writes.append((operation, destination))
+            if destination == paths[0]:
+                raise OSError("no space")
+
+        self.fs.fail_on = observe_write
+        self.cache.save()
+        self.assertEqual(writes, [("write", path) for path in paths])
+        self.assertFalse(self.fs.exists(paths[0]))
+        self.assertEqual(self.summary.source_cache_writes, 1)
+        self.assertIn("source_cache_write_failed", self.summary.warnings[0])
+        saved = json.loads(self.fs.data[paths[1]])
+        self.assertEqual(saved["library_id"], "test-library")
+        self.assertEqual(saved["schema_version"], 1)
+        self.assertEqual(self.fs.data[original_shard], original_payload)
+        self.assertEqual(self.fs.data[self.source], self.original)
