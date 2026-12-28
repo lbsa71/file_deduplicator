@@ -104,7 +104,8 @@ class ContentTests(unittest.TestCase):
                         opened.append(path)
                         if path == "right.jpg":
                             self.fs.put(stale, b"changed")
-                        yield io.BytesIO(snapshot)
+                        with io.BytesIO(snapshot) as stream:
+                            yield stream
 
                     self.fs.open_binary = open_snapshot
                     with self.assertRaisesRegex(ChangedError, stale):
@@ -112,7 +113,7 @@ class ContentTests(unittest.TestCase):
                     self.assertEqual(opened, ["left.jpg", "right.jpg"])
                     self.assertNotEqual(before, self.fs.stat(stale))
 
-    # @spec SPEC-002#REQ-002 @spec SPEC-002#REQ-004 @adr ADR-002#DEC-001 @adr ADR-002#DEC-002
+    # @spec SPEC-002#REQ-002 @spec SPEC-002#REQ-003 @spec SPEC-002#REQ-004 @adr ADR-002#DEC-001 @adr ADR-002#DEC-002
     def test_read_error_propagates_and_closes_open_streams(self):
         calls = []
         failure = OSError("read failed")

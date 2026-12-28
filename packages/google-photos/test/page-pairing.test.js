@@ -192,3 +192,19 @@ test("lookup and pairing errors propagate without another pairing attempt", asyn
     assert.deepEqual(inspected, failingPort === "pair" ? [4, 5] : []);
   }
 });
+
+// @spec SPEC-004#REQ-002 @spec SPEC-004#REQ-003 @adr ADR-004#DEC-001 @adr ADR-004#DEC-002
+test("account text passes through the shape gate and must match exactly", async () => {
+  const account = " ";
+  const code = "x".repeat(43);
+  const { ports, calls } = harness();
+  const sender = { url: "https://localhost/", frameId: 0, tab: { id: 9 } };
+  await assert.rejects(
+    pairFromPage({ account, code }, sender, ports),
+    (error) => error.diagnostic?.code === "PAIR_SESSION",
+  );
+  assert.deepEqual(calls, []);
+  ports.identity = async () => ({ account });
+  await pairFromPage({ account, code }, sender, ports);
+  assert.deepEqual(calls, [{ origin: "https://localhost", tabId: 4, code }]);
+});

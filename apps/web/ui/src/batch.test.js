@@ -96,18 +96,19 @@ test("every saved scope combination survives navigation and photo links", () => 
             filters: { people: ["Ellen"], favorite: "no" },
           };
           const route = routeFromScope(scope);
+          const view = parseRoute(routeURL(route));
+          const photo = parseRoute(routeURL({ ...route, photoId: "photo-1" }));
+          assert.deepEqual(view.filters, scope.filters);
+          assert.deepEqual(photo.filters, scope.filters);
           assert.deepEqual(
-            canonical(queryScope(parseRoute(routeURL(route)))),
+            canonical(queryScope(view)),
             canonical(scope),
             JSON.stringify(scope),
           );
           assert.deepEqual(
-            canonical(
-              queryScope(
-                parseRoute(routeURL({ ...route, photoId: "photo-1" })),
-              ),
-            ),
+            canonical(queryScope(photo)),
             canonical(scope),
+            JSON.stringify(scope),
           );
         }
 });

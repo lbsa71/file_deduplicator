@@ -122,3 +122,6 @@ Use a fake that opens both media snapshots before changing a path. Test each
 label edit mode with repeated input, then serialize a saved view and parse the
 destination. For the pairing envelope, verify the sender succeeds with valid
 input and reset all call logs before trying invalid input.
+
+Close the in-memory file snapshots, test opaque account matching and compare
+parsed view and photo filters directly with the supplied filters.
