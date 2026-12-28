@@ -80,3 +80,14 @@ The correction is confined to evidence for existing behavior.
    depends on those exact bytes.
 3. Replace the stale test claim, review both files as one group and require
    a passing strict check for each file.
+
+## Content, workspace and extension review follow-up
+
+The group reviews following `adf4603` recorded concerns about test evidence
+and branch citations. The clarified requirements govern the corrections.
+
+1. Exercise stream failure and cleanup as well as digest and equality results.
+2. Assert the exact supported scope object as well as navigation round trips.
+3. Count browser calls on URL parse failure and cite both endpoint validation gates.
+4. Commit the corrections, repin the affected claims and review each group.
+   Retain the previous verdicts in the review history.

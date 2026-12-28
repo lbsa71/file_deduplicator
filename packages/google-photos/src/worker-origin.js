@@ -19,8 +19,10 @@ export async function saveWorkerOrigin(storage, value) {
 
 // @spec SPEC-001#REQ-001 @adr ADR-001#DEC-001
 export function workerOrigin(value = DEFAULT_WORKER_ORIGIN) {
+  // @spec SPEC-001#REQ-001 @adr ADR-001#DEC-001
   if (typeof value !== "string" || !value)
     throw new Error("Invalid PhotoFlow endpoint");
+  // @spec SPEC-001#REQ-001 @adr ADR-001#DEC-001
   const url = new URL(value);
   if (
     url.protocol !== "https:" ||
@@ -33,5 +35,6 @@ export function workerOrigin(value = DEFAULT_WORKER_ORIGIN) {
     throw new Error(
       "PhotoFlow endpoint must be an HTTPS origin without a path, credentials, query or fragment",
     );
+  // @spec SPEC-001#REQ-001 @adr ADR-001#DEC-001
   return url.origin;
 }

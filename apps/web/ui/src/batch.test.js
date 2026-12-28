@@ -179,7 +179,23 @@ test("saved scopes use the first matching collection and reset other route field
     duplicates: true,
     folder: "folders/Family",
   };
-  assert.equal(routeFromScope(scope).tab, "Trash");
+  const trashRoute = routeFromScope(scope);
+  assert.equal(trashRoute.tab, "Trash");
+  assert.deepEqual(trashRoute.scope, {
+    folder: "folders/Family",
+    favorite: true,
+    duplicates: true,
+  });
+  assert.deepEqual(
+    Object.fromEntries(
+      new URL(routeURL(trashRoute), "https://app.invalid").searchParams,
+    ),
+    {
+      scope_folder: "folders/Family",
+      scope_favorite: "true",
+      scope_duplicates: "true",
+    },
+  );
   assert.equal(routeFromScope({ ...scope, trash: false }).tab, "Folders");
   assert.equal(
     routeFromScope({ favorite: true, duplicates: true }).tab,

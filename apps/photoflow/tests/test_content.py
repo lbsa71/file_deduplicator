@@ -76,3 +76,46 @@ class ContentTests(unittest.TestCase):
                     self.fs.on_read = lambda _: self.fs.put(stale, b"changed")
                     with self.assertRaisesRegex(ChangedError, stale):
                         same_bytes(self.fs, "left.jpg", "right.jpg")
+
+    # @spec SPEC-002#REQ-002 @spec SPEC-002#REQ-003 @adr ADR-002#DEC-001 @adr ADR-002#DEC-002
+    def test_read_error_propagates_and_closes_open_streams(self):
+        from contextlib import contextmanager
+
+        calls = []
+        failure = OSError("read failed")
+
+        class BrokenStream:
+            def read(self, size):
+                calls.append(("read", size))
+                raise failure
+
+        @contextmanager
+        def open_binary(path):
+            calls.append(("open", path))
+            try:
+                yield BrokenStream()
+            finally:
+                calls.append(("close", path))
+
+        for verify, expected in (
+            (
+                lambda: fingerprint(self.fs, "left.jpg"),
+                [("open", "left.jpg"), ("read", 1024), ("close", "left.jpg")],
+            ),
+            (
+                lambda: same_bytes(self.fs, "left.jpg", "right.jpg"),
+                [
+                    ("open", "left.jpg"), ("open", "right.jpg"),
+                    ("read", 1024**2), ("close", "right.jpg"), ("close", "left.jpg"),
+                ],
+            ),
+        ):
+            with self.subTest(expected=expected):
+                calls.clear()
+                self.fs.put("left.jpg", b"left")
+                self.fs.put("right.jpg", b"right")
+                self.fs.open_binary = open_binary
+                with self.assertRaises(OSError) as caught:
+                    verify()
+                self.assertIs(caught.exception, failure)
+                self.assertEqual(calls, expected)

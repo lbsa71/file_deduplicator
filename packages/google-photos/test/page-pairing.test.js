@@ -84,8 +84,13 @@ test("an account mismatch preserves the existing pairing and sends no pair reque
 // @spec SPEC-004#REQ-001 @adr ADR-004#DEC-001
 test("an unparseable sender URL fails before tab lookup", async () => {
   const { ports } = harness();
-  ports.tabs = async () =>
-    assert.fail("Cannot query tabs for an invalid sender");
+  const calls = [];
+  for (const name of ["tabs", "identity", "pair"]) {
+    ports[name] = async () => {
+      calls.push(name);
+      return [];
+    };
+  }
   await assert.rejects(
     pairFromPage(
       { code: "x".repeat(43), account: "expected" },
@@ -94,6 +99,7 @@ test("an unparseable sender URL fails before tab lookup", async () => {
     ),
     TypeError,
   );
+  assert.deepEqual(calls, []);
 });
 
 // @spec SPEC-004#REQ-001 @spec SPEC-004#REQ-002 @spec SPEC-004#REQ-003 @adr ADR-004#DEC-001 @adr ADR-004#DEC-002
