@@ -234,3 +234,12 @@ adapter failure. Verify manifest retention by content and prove the later
 intent goes unread on a conflict. Characterize Trash sidecar digest selection
 and passthrough of unknown filesystem attributes. Cite the source-cache
 fixture schema and the content checks at their respective assertions.
+
+## Stream error regression
+
+The behavior review in `422b878` found that a callable iterator treats a
+raised `StopIteration` as end of file. Reproduce the false equality result
+with one failed read and one empty stream. Use direct bounded reads to keep
+zero-byte EOF distinct from a stream exception. Retain the post-close
+signature checks and rerun the content tests. The other review follow-ups
+exercise unchanged behavior directly in their isolated fixtures.

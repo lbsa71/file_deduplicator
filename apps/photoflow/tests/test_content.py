@@ -127,6 +127,7 @@ class ContentTests(unittest.TestCase):
         class BrokenStream:
             def read(self, size):
                 calls.append(("read", size))
+                # @spec SPEC-002#REQ-002 @spec SPEC-002#REQ-004 @adr ADR-002#DEC-001 @adr ADR-002#DEC-002
                 raise failure
 
         @contextmanager
@@ -160,6 +161,32 @@ class ContentTests(unittest.TestCase):
                 # @spec SPEC-002#REQ-002 @spec SPEC-002#REQ-003 @spec SPEC-002#REQ-004 @adr ADR-002#DEC-001 @adr ADR-002#DEC-002
                 self.assertIs(caught.exception, failure)
                 self.assertEqual(calls, expected)
+
+    # @spec SPEC-002#REQ-003 @spec SPEC-002#REQ-004 @adr ADR-002#DEC-001 @adr ADR-002#DEC-002
+    def test_stream_exception_is_not_end_of_file(self):
+        failure = StopIteration("stream read failed")
+        closed = []
+        for path in ("left.jpg", "right.jpg"):
+            self.fs.put(path, b"")
+
+        class FailedRead(io.BytesIO):
+            def read(self, size):
+                # @spec SPEC-002#REQ-004 @adr ADR-002#DEC-001
+                raise failure
+
+        @contextmanager
+        def open_stream(path):
+            try:
+                with (FailedRead() if path == "left.jpg" else io.BytesIO()) as stream:
+                    yield stream
+            finally:
+                closed.append(path)
+
+        with patch.object(self.fs, "open_binary", open_stream):
+            with self.assertRaises(StopIteration) as caught:
+                same_bytes(self.fs, "left.jpg", "right.jpg")
+        self.assertIs(caught.exception, failure)
+        self.assertEqual(closed, ["right.jpg", "left.jpg"])
 
     # @spec SPEC-002#REQ-003 @spec SPEC-002#REQ-004 @adr ADR-002#DEC-001 @adr ADR-002#DEC-002
     def test_comparison_stops_reading_at_first_mismatch_and_rechecks_both_paths(self):
@@ -224,6 +251,7 @@ class ContentTests(unittest.TestCase):
                     with io.BytesIO(self.fs.data[path]) as stream:
                         opened.append(path)
                         if path == "left.jpg":
+                            # @spec SPEC-002#REQ-004 @adr ADR-002#DEC-001
                             self.fs.put(stale, b"other")
                             opened.append("replacement")
                         yield stream
@@ -255,6 +283,7 @@ class ContentTests(unittest.TestCase):
                     with io.BytesIO(self.fs.data[path]) as stream:
                         opened.append(path)
                         if path == "right.jpg":
+                            # @spec SPEC-002#REQ-004 @adr ADR-002#DEC-001
                             self.assertEqual(opened, ["left.jpg", "right.jpg"])
                             self.fs.put(stale, b"changed")
                         yield stream
@@ -296,6 +325,7 @@ class ContentTests(unittest.TestCase):
             with Reader(data) as stream:
                 yield stream
             calls.append("closed")
+            # @spec SPEC-002#REQ-002 @adr ADR-002#DEC-001
             self.fs.put(path, data)
 
         with patch.object(self.fs, "open_binary", changing_stream):
@@ -314,6 +344,7 @@ class ContentTests(unittest.TestCase):
         def open_stream(path):
             calls.append(("open", path))
             if path == "right.jpg":
+                # @spec SPEC-002#REQ-004 @adr ADR-002#DEC-001
                 raise failure
             try:
                 with io.BytesIO(self.fs.data[path]) as stream:

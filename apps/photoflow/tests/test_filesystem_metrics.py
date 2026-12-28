@@ -14,6 +14,8 @@ class FilesystemMetricsTests(unittest.TestCase):
     def setUp(self):
         self.fs = MemoryFS()
         self.meter = MeteredFileSystem(self.fs)
+        self.assertEqual(self.meter.stats()["operations"], {})
+        self.assertEqual(self.meter.stats()["files"], {})
 
     # @spec SPEC-008#REQ-001 @spec SPEC-008#REQ-002 @adr ADR-008#DEC-001 @adr ADR-008#DEC-002
     def test_inventory_lists_paths_once_and_operations_preserve_results(self):

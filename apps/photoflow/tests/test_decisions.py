@@ -99,6 +99,7 @@ class LocalDecisionTests(unittest.TestCase):
             ("metadata_edited", "2025-01-06T00:00:00Z", {"set": {"favorite": True}}),
         ])
         newer = self.record(2, [
+            ("trashed", "2025-01-02T12:00:00Z", {}),
             ("restored", "2025-01-03T01:00:00+01:00", {}),
             ("metadata_edited", "2025-01-05T00:00:00Z", {"set": {"favorite": True}}),
         ])
@@ -118,7 +119,7 @@ class LocalDecisionTests(unittest.TestCase):
         self.assertEqual(read_decisions(self.fs, self.digest), migrated[self.digest])
 
     # @spec SPEC-007#REQ-003 @adr ADR-007#DEC-002 @adr ADR-007#DEC-003
-    def test_legacy_trash_digest_uses_stored_media_and_ignores_prior_content_era(self):
+    def test_legacy_trash_digest_uses_stored_media(self):
         record = self.record(1, [
             ("metadata_edited", "2025-01-01T00:00:00Z", {"set": {"favorite": True}}),
             ("content_changed", "2025-01-02T00:00:00Z", {}),

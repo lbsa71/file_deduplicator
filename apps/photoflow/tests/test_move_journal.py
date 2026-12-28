@@ -205,8 +205,9 @@ class MoveJournalTests(unittest.TestCase):
                         self.journal.recover()
                 self.assertIn(call(journal), reads.call_args_list)
                 self.assertNotIn(call(other_journal), reads.call_args_list)
+                self.assertEqual(self.fs.read_bytes(journal), intent)
+                self.assertEqual(self.fs.read_bytes(other_journal), before[other_journal])
                 self.assertEqual(self.fs.data, before)
-                self.assertIn(other_journal, self.fs.data)
                 self.assertFalse(self.fs.exists(other_target))
                 if prior is None:
                     self.fs.remove(path)

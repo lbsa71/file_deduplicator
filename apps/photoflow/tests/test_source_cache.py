@@ -50,7 +50,7 @@ class SourceCacheTests(unittest.TestCase):
             with self.subTest(field=field):
                 changed = replace(self.signature, **{field: getattr(self.signature, field) + 1})
                 self.assertIsNone(self.cache.get(self.source, changed))
-        self.assertEqual(self.summary.warnings, [])
+                self.assertEqual(self.summary.warnings, [])
 
     # @spec SPEC-005#REQ-001 @adr ADR-005#DEC-001
     def test_missing_is_empty_and_invalid_shard_warns_once(self):

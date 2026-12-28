@@ -1,10 +1,10 @@
 {
   "apps/photoflow/tests/test_content.py": [
     121,
-    267
+    296
   ],
   "apps/photoflow/tests/test_decisions.py": [
-    119
+    120
   ],
   "apps/photoflow/tests/test_move_journal.py": [
     178
