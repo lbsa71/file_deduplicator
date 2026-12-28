@@ -8,6 +8,7 @@ import subprocess
 
 
 class ExifToolGeocoder:
+    # @spec SPEC-009#REQ-001 @adr ADR-009#DEC-001
     def __init__(self, executable="exiftool", database=None):
         self.executable = shutil.which(executable) or executable
         self.database = (
@@ -16,6 +17,7 @@ class ExifToolGeocoder:
             else Path(self.executable).resolve().parent / "lib/Image/ExifTool"
         )
         digest = hashlib.sha256()
+        # @spec SPEC-009#REQ-001 @adr ADR-009#DEC-001
         for name in ("Geolocation.dat", "Geolocation.pm"):
             path = self.database / name
             if path.exists():
@@ -26,6 +28,7 @@ class ExifToolGeocoder:
                 )
         self.version = "exiftool-offline-v1-max100km:" + digest.hexdigest()
 
+    # @spec SPEC-009#REQ-002 @spec SPEC-009#REQ-003 @adr ADR-009#DEC-002
     def lookup_many(self, locations):
         args = []
         for location in locations:
@@ -42,6 +45,7 @@ class ExifToolGeocoder:
                     "-execute",
                 ]
             )
+        # @spec SPEC-009#REQ-002 @spec SPEC-009#REQ-003 @adr ADR-009#DEC-002
         try:
             result = subprocess.run(
                 [self.executable, "-@", "-"],
@@ -52,11 +56,13 @@ class ExifToolGeocoder:
             )
         except subprocess.SubprocessError as error:
             raise ValueError("Offline geolocation process failed") from error
+        # @spec SPEC-009#REQ-003 @adr ADR-009#DEC-002
         if result.returncode not in (0, 1):
             raise ValueError("Offline geolocation failed: " + result.stderr[:300])
         decoder = json.JSONDecoder()
         text = result.stdout
         rows = []
+        # @spec SPEC-009#REQ-003 @adr ADR-009#DEC-002
         while text.strip():
             text = text.lstrip()
             value, end = decoder.raw_decode(text)
@@ -75,6 +81,7 @@ class ExifToolGeocoder:
                 {field: raw[key] for key, field in fields.items() if key in raw}
             )
             text = text[end:]
+        # @spec SPEC-009#REQ-003 @adr ADR-009#DEC-002
         if len(rows) != len(locations):
             raise ValueError("Geolocation result count does not match inputs")
         return rows

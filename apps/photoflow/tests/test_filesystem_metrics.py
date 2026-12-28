@@ -87,11 +87,15 @@ class FilesystemMetricsTests(unittest.TestCase):
                 self.assertEqual(self.meter.read_bytes(path), b"sample")
                 self.assertTrue(self.meter.exists(path))
                 self.assertEqual(self.meter.stat(path).size, 6)
+                # The state example also matches both filename suffixes.
                 self.assertEqual(self.meter.stats()["files"][role], {
                     "atomic_writes": 1, "written_bytes": 6, "read_opens": 1,
                     "read_calls": 1, "read_bytes": 6, "exists_calls": 1,
                     "stat_calls": 1,
                 })
+        self.assertEqual(set(self.meter.stats()["files"]), {
+            "state", "sidecar", "source_json", "media",
+        })
 
     # @spec SPEC-008#REQ-001 @spec SPEC-008#REQ-002 @adr ADR-008#DEC-001 @adr ADR-008#DEC-002
     def test_failed_calls_propagate_and_do_not_create_completed_payload_counts(self):

@@ -48,7 +48,8 @@ class LocalDecisionTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     decision_path(invalid)
         data = {
-            "favorite": {"value": None, "at": "2025-01-03T00:00:00+00:00"},
+            "favorite": {"value": None, "at": "2025-01-03T00:00:00+00:00",
+                         "record_id": "previous-occurrence"},
             "trashed": {"value": False, "at": "2025-01-03T00:00:00Z"},
         }
         self.fs.put(path, encoded(data))
@@ -150,6 +151,17 @@ class LocalDecisionTests(unittest.TestCase):
         opened.assert_not_called()
         self.assertEqual(set(decisions), {self.digest})
         self.assertIs(decisions[self.digest]["trashed"]["value"], True)
+
+    # @spec SPEC-007#REQ-003 @adr ADR-007#DEC-003
+    def test_latest_trash_decision_wins_within_one_occurrence(self):
+        record = self.record(1, [
+            ("trashed", "2025-01-01T00:00:00Z", {}),
+            ("restored", "2025-01-02T00:00:00Z", {}),
+        ])
+        decisions = library_decisions(self.fs, self.library, [self.item(record)], dry_run=True)
+        self.assertEqual(decisions, {self.digest: {
+            "trashed": {"value": False, "at": "2025-01-02T00:00:00Z", "record_id": record.id},
+        }})
 
     # @spec SPEC-007#REQ-003 @adr ADR-007#DEC-003
     def test_historical_event_before_content_change_does_not_apply(self):

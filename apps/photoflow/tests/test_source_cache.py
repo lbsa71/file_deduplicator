@@ -302,8 +302,11 @@ class SourceCacheTests(unittest.TestCase):
         self.cache.put(self.source, new_signature, self.value)
         self.cache.save()
         self.assertEqual(self.summary.source_cache_writes, 1)
-        new_entry = json.loads(self.fs.data[shard])["entries"][self.source]
-        self.assertEqual(new_entry, {
-            "signature": new_signature.to_dict(), **self.value,
-            "key": input_key([self.value["sha256"], self.value["document"]]),
+        self.assertEqual(json.loads(self.fs.data[shard]), {
+            "schema_version": 1,
+            "library_id": "test-library",
+            "entries": {self.source: {
+                "signature": new_signature.to_dict(), **self.value,
+                "key": input_key([self.value["sha256"], self.value["document"]]),
+            }},
         })

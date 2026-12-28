@@ -255,3 +255,16 @@ the exact outgoing request. Retain the validated account and code locally
 before the first asynchronous call. Rerun the isolated and legacy suites.
 
 Cite the snapshot at the assignment identified by the contract review.
+
+## Offline geocoder and isolated review boundaries
+
+Trace the offline adapter using the documented ExifTool command contract.
+Mock executable search, path access and subprocess output. Keep the existing
+disk-backed place smoke test separate. Exercise provider identity, ordered
+queries, empty results and rejection of malformed response documents.
+Keep the geocoder tests in a separate review span of the existing isolated
+metadata-adapter suite to preserve the configured unit command.
+
+For the other review findings, verify the production wrong-port URL with a
+named case, the whole persisted shard envelope, extra stored decision
+fields, a single occurrence's Restore precedence and overlapping file roles.

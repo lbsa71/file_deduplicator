@@ -60,7 +60,6 @@ test("untrusted pages, frames and invalid targets never inspect Google or pair",
     { url: "https://evil.example/", frameId: 0, tab: { id: 9 } },
     { url: "https://localhost:8099/", frameId: 1, tab: { id: 9 } },
     { url: "http://localhost:8099/", frameId: 0, tab: { id: 9 } },
-    { url: "https://photos.lbsa71.net:444/", frameId: 0, tab: { id: 9 } },
     { url: "https://localhost.example/", frameId: 0, tab: { id: 9 } },
     { url: "https://user@localhost/", frameId: 0, tab: { id: 9 } },
     { url: "https://user:pass@localhost/", frameId: 0, tab: { id: 9 } },
@@ -150,6 +149,20 @@ test("production sender on default HTTPS port :443 pairs with a maximum-length a
   assert.deepEqual(calls, [
     { origin: "https://photos.lbsa71.net", tabId: 4, code },
   ]);
+});
+
+// @spec SPEC-004#REQ-001 @adr ADR-004#DEC-001
+test("production HTTPS on a non-default port is rejected before tab enumeration", async () => {
+  const { ports } = harness();
+  ports.tabs = async () => assert.fail("Unexpected Google tab enumeration");
+  await assert.rejects(
+    pairFromPage(
+      { code: "x".repeat(43), account: "expected" },
+      { url: "https://photos.lbsa71.net:444/", frameId: 0, tab: { id: 9 } },
+      ports,
+    ),
+    { diagnostic: { code: "PAIR_ENDPOINT" }, message: "Page pairing stopped" },
+  );
 });
 
 // @spec SPEC-004#REQ-001 @spec SPEC-004#REQ-002 @spec SPEC-004#REQ-003 @adr ADR-004#DEC-001 @adr ADR-004#DEC-002

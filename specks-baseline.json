@@ -120,11 +120,8 @@
     },
     {
       "path": "apps/photoflow/photoflow/geocoder.py",
-      "rules": [
-        "spec",
-        "adr"
-      ],
-      "exception": "UNREVIEWED"
+      "rules": [],
+      "exception": null
     },
     {
       "path": "apps/photoflow/photoflow/metadata.py",
@@ -278,11 +275,8 @@
     },
     {
       "path": "apps/photoflow/tests/test_metadata_adapter.py",
-      "rules": [
-        "spec",
-        "adr"
-      ],
-      "exception": "UNREVIEWED"
+      "rules": [],
+      "exception": null
     },
     {
       "path": "apps/photoflow/tests/test_metrics.py",
