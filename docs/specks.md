@@ -167,8 +167,9 @@ normalization and the tab calls for a successful opaque-account match.
 The manual worker endpoint and the web package's descriptive module docstring
 have passing reviews. Use the committed ledgers to see the verdict for each
 active claim. Stable content checks, saved workspace, page pairing, source
-cache and move recovery have pinned contracts and passing characterization
-tests. Their independent review findings remain open.
+cache, move recovery, local photo decisions, filesystem metrics and both
+ExifTool adapters have pinned contracts and passing characterization tests.
+Their independent review findings remain open.
 
 Review attempts are preserved in [the ratings ledger](../specks-ratings.jsonl).
 For the open groups, compare the pinned packet with the reported excerpt
@@ -181,15 +182,20 @@ reported at `98602b9` describe evidence already in the committed tests:
 | A changed cached document with a matching checksum | `test_matching_entry_misses_if_its_payload_cannot_be_verified` builds the checksum from the original entry before replacing the document. |
 | A production sender with an explicit HTTPS default port | `production pairing accepts a well-formed maximum-length account identifier` supplies `https://photos.lbsa71.net:443/studio` and asserts the resulting canonical origin. |
 
+Later findings also need to be checked against the exact excerpt. The
+geocoder's explicit-directory test uses distinct fixture bytes and verifies
+both concrete file reads. The embedded reader test verifies the exact
+returned metadata, native path and the absence of a batch call for a
+line-breaking filename. Keep these tests and the independent findings intact.
+
 The empty ingestion test package marker also remains pending. Specks 0.11.0
 sends an empty file as null text and the reviewers could not determine its
 classification. Its Git blob and empty excerpt are pinned in the ledgers.
 
-Move recovery still needs independent evidence for source-only replay,
-same-inode paths on different devices and multiple valid intents. Keep the
-filesystem fake for unit checks and the storage adapter suite for atomic file
-publication. The baseline report lists remaining original paths and the
-unfiltered strict report includes all tracked paths added during adoption.
+Move recovery has unit evidence for source-only replay, same-inode paths
+on different devices and multiple valid intents. The storage adapter suite
+checks atomic file publication. The baseline report lists remaining original
+paths and the unfiltered strict report includes paths added during adoption.
 
 ## Replay and review evidence
 
