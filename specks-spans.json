@@ -1,19 +1,22 @@
 {
   "apps/photoflow/tests/test_content.py": [
     121,
-    263
+    267
+  ],
+  "apps/photoflow/tests/test_decisions.py": [
+    119
   ],
   "apps/photoflow/tests/test_move_journal.py": [
-    177
+    178
   ],
   "apps/photoflow/tests/test_source_cache.py": [
-    184
+    187
   ],
   "apps/web/ui/src/batch.test.js": [
     134,
     270
   ],
   "packages/google-photos/test/page-pairing.test.js": [
-    150
+    154
   ]
 }

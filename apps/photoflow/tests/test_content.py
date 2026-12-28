@@ -157,6 +157,7 @@ class ContentTests(unittest.TestCase):
                 self.fs.open_binary = open_binary
                 with self.assertRaises(OSError) as caught:
                     verify()
+                # @spec SPEC-002#REQ-002 @spec SPEC-002#REQ-003 @spec SPEC-002#REQ-004 @adr ADR-002#DEC-001 @adr ADR-002#DEC-002
                 self.assertIs(caught.exception, failure)
                 self.assertEqual(calls, expected)
 
@@ -194,6 +195,7 @@ class ContentTests(unittest.TestCase):
                 fs.put("left.jpg", b"a" * (3 * block))
                 position = unequal_block * block
                 fs.put("right.jpg", b"a" * position + b"b" + b"a" * (3 * block - position - 1))
+                # @spec SPEC-002#REQ-003 @spec SPEC-002#REQ-004 @adr ADR-002#DEC-001 @adr ADR-002#DEC-002
                 self.assertFalse(same_bytes(fs, "left.jpg", "right.jpg"))
                 self.assertEqual(
                     reads, [("left.jpg", block), ("right.jpg", block)] * (unequal_block + 1)
@@ -229,6 +231,7 @@ class ContentTests(unittest.TestCase):
                 with patch.object(self.fs, "open_binary", open_stream), patch.object(
                     self.fs, "stat", observe_stat
                 ):
+                    # @spec SPEC-002#REQ-004 @adr ADR-002#DEC-001
                     with self.assertRaisesRegex(ChangedError, stale):
                         same_bytes(self.fs, "left.jpg", "right.jpg")
                 self.assertEqual(opened, ["left.jpg", "replacement", "right.jpg"])
@@ -257,6 +260,7 @@ class ContentTests(unittest.TestCase):
                         yield stream
 
                 with patch.object(self.fs, "open_binary", open_stream):
+                    # @spec SPEC-002#REQ-004 @adr ADR-002#DEC-001
                     with self.assertRaisesRegex(ChangedError, stale):
                         same_bytes(self.fs, "left.jpg", "right.jpg")
                 self.assertNotEqual(self.fs.stat(stale), before)

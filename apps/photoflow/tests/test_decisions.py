@@ -3,6 +3,7 @@
 from hashlib import sha256
 from types import SimpleNamespace
 import unittest
+from unittest.mock import patch
 
 from photoflow.decisions import (
     DECISIONS, decision_path, is_new_occurrence, library_decisions, read_decisions,
@@ -20,6 +21,7 @@ class LocalDecisionTests(unittest.TestCase):
         self.library = "test-library"
         self.path = "inbox/a.jpg"
 
+    # @spec SPEC-007#REQ-002 @spec SPEC-007#REQ-003 @adr ADR-007#DEC-002 @adr ADR-007#DEC-003
     def record(self, number, history=()):
         identifier = f"00000000-0000-0000-0000-{number:012d}"
         record = Record.create(identifier, self.library, self.path)
@@ -31,6 +33,7 @@ class LocalDecisionTests(unittest.TestCase):
         ]
         return record
 
+    # @spec SPEC-007#REQ-003 @adr ADR-007#DEC-003
     @staticmethod
     def item(record, blocked=False):
         return SimpleNamespace(record=record, blocked=blocked)
@@ -133,6 +136,19 @@ class LocalDecisionTests(unittest.TestCase):
         self.assertTrue(decisions[self.digest]["trashed"]["value"])
         self.assertIsNone(decisions[self.digest]["favorite"]["value"])
         self.assertFalse(self.fs.exists(decision_path(self.digest)))
+
+    # @spec SPEC-007#REQ-003 @adr ADR-007#DEC-002 @adr ADR-007#DEC-003
+    def test_recorded_trash_digest_is_used_without_reading_media_again(self):
+        record = self.record(1, [("trashed", "2025-01-05T00:00:00Z", {})])
+        record.data["lifecycle"] = "trashed"
+        manifest = trash_manifest(record)
+        self.fs.put(manifest["media"], b"different bytes")
+        self.fs.put(manifest["sidecar"], record.to_bytes())
+        with patch.object(self.fs, "open_binary", wraps=self.fs.open_binary) as opened:
+            decisions = library_decisions(self.fs, self.library, [], dry_run=True)
+        opened.assert_not_called()
+        self.assertEqual(set(decisions), {self.digest})
+        self.assertIs(decisions[self.digest]["trashed"]["value"], True)
 
     # @spec SPEC-007#REQ-003 @adr ADR-007#DEC-003
     def test_historical_event_before_content_change_does_not_apply(self):

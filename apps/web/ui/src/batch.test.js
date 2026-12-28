@@ -289,6 +289,36 @@ test("opening an unfiltered saved view replaces filters from the current route",
   assert.equal(active.offset, 0);
 });
 
+// @spec SPEC-003#REQ-003 @adr ADR-003#DEC-002
+test("following a saved view clears the previous sign-in or photo route", () => {
+  const saved = routeFromScope({ q: "Winter", filters: { people: ["Ellen"] } });
+  const signIn = parseRoute("/login?next=%2Ffolders%2FFamily");
+  assert.equal(signIn.login, true);
+  assert.equal(signIn.next, "/folders/Family");
+  const photo = parseRoute("/photos/previous?offset=100");
+  assert.equal(photo.photoId, "previous");
+  assert.equal(photo.offset, 100);
+  for (const previous of [signIn, photo]) {
+    let active = previous;
+    followLink(
+      {
+        button: 0,
+        currentTarget: { getAttribute: () => routeURL(saved) },
+        preventDefault() {},
+      },
+      (destination) => {
+        active = parseRoute(destination);
+      },
+    );
+    assert.equal(active.login, false);
+    assert.equal(active.next, null);
+    assert.equal(active.photoId, null);
+    assert.equal(active.offset, 0);
+    assert.equal(active.query, "Winter");
+    assert.deepEqual(active.filters, { people: ["Ellen"] });
+  }
+});
+
 // @spec SPEC-003#REQ-001 @spec SPEC-003#REQ-002 @adr ADR-003#DEC-001
 test("blank add, remove, and move inputs from the form are rejected", () => {
   for (const field of ["tags", "people", "albums"]) {

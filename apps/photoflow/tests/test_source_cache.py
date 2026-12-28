@@ -12,6 +12,7 @@ from tests.fakes import MemoryFS
 
 
 class SourceCacheTests(unittest.TestCase):
+    # @spec SPEC-005#REQ-001 @spec SPEC-005#REQ-002 @adr ADR-005#DEC-001 @adr ADR-005#DEC-002
     def setUp(self):
         self.fs = MemoryFS()
         self.source = "inbox/a.jpg.json"
@@ -23,9 +24,11 @@ class SourceCacheTests(unittest.TestCase):
         self.summary = Summary("test-run")
         self.cache = SourceCache(self.fs, "test-library", self.summary)
 
+    # @spec SPEC-005#REQ-001 @adr ADR-005#DEC-001
     def shard(self, name):
         return f".photoflow/source-cache/{sha256(name.encode()).hexdigest()[:2]}.json"
 
+    # @spec SPEC-005#REQ-001 @spec SPEC-005#REQ-002 @adr ADR-005#DEC-001 @adr ADR-005#DEC-002
     def payload(self, changes=None):
         entry = {
             "signature": self.signature.to_dict(), **self.value,

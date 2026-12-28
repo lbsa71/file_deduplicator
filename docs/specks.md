@@ -225,3 +225,12 @@ new intent and before replaying one. The review in `52f94c4` identified a
 new intent that could be written and then immediately rejected. Prove that
 malformed new requests leave the pending directory empty, reuse the
 validator and rerun the replay and integration suites.
+
+## Independent review follow-up
+
+Test a saved-view link from a sign-in route and a photo route. Assert both
+the generic pairing message and its code, and inspect the call order on
+adapter failure. Verify manifest retention by content and prove the later
+intent goes unread on a conflict. Characterize Trash sidecar digest selection
+and passthrough of unknown filesystem attributes. Cite the source-cache
+fixture schema and the content checks at their respective assertions.

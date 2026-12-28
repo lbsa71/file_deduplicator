@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { pairFromPage } from "../src/page-pairing.js";
 
+// @spec SPEC-004#REQ-003 @adr ADR-004#DEC-002
 function harness() {
   const calls = [];
   const inspected = [];
@@ -83,7 +84,10 @@ test("untrusted pages, frames and invalid targets never inspect Google or pair",
         sender,
         h.ports,
       ),
-      (error) => error.diagnostic?.code === "PAIR_ENDPOINT",
+      {
+        message: "Page pairing stopped",
+        diagnostic: { code: "PAIR_ENDPOINT" },
+      },
     );
     assert.deepEqual(tabReads, []);
     assert.deepEqual(h.inspected, []);
@@ -99,7 +103,7 @@ test("an account mismatch preserves the existing pairing and sends no pair reque
       { url: "https://localhost:8099/", frameId: 0, tab: { id: 9 } },
       h.ports,
     ),
-    (error) => error.diagnostic.code === "PAIR_SESSION",
+    { message: "Page pairing stopped", diagnostic: { code: "PAIR_SESSION" } },
   );
   assert.equal(h.calls.length, 0);
   assert.deepEqual(h.inspected, [4, 5, 6]);
@@ -184,10 +188,10 @@ test("an invalid one-time code or account fails before reading tabs", async () =
     { code: "x".repeat(43), account: "a".repeat(4097) },
     { code: "x".repeat(43), account: "😀".repeat(2048) + "a" },
   ]) {
-    await assert.rejects(
-      pairFromPage(message, sender, ports),
-      (error) => error.diagnostic?.code === "PAIR_CODE",
-    );
+    await assert.rejects(pairFromPage(message, sender, ports), {
+      message: "Page pairing stopped",
+      diagnostic: { code: "PAIR_CODE" },
+    });
   }
   assert.deepEqual(tabReads, []);
   assert.deepEqual(inspected, []);
@@ -200,8 +204,14 @@ test("lookup and pairing errors propagate without another pairing attempt", asyn
   for (const failingPort of ["tabs", "identity", "pair"]) {
     const { ports, calls, inspected } = harness();
     let attempts = 0;
-    ports[failingPort] = async () => {
+    ports[failingPort] = async (...args) => {
       attempts++;
+      if (failingPort === "pair") {
+        assert.deepEqual(inspected, [4, 5]);
+        assert.deepEqual(args, [
+          { origin: "https://localhost", code: "x".repeat(43), tabId: 5 },
+        ]);
+      }
       throw error;
     };
     await assert.rejects(

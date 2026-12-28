@@ -34,7 +34,6 @@ class FilesystemMetricsTests(unittest.TestCase):
         self.assertTrue(self.fs.exists("inbox/b.jpg"))
         self.assertIsNone(self.meter.remove("inbox/b.jpg"))
         self.assertFalse(self.fs.exists("inbox/b.jpg"))
-        self.assertIs(self.meter.data, self.fs.data)
         self.assertEqual(self.meter.stats()["operations"], {
             "inventory": 1, "enumerated_files": len(expected_inventory.files),
             "enumerated_directories": len(expected_inventory.directories),
@@ -42,6 +41,12 @@ class FilesystemMetricsTests(unittest.TestCase):
             "remove_empty_directory": 2, "directories_removed": 1,
             "lock": 1, "move_no_replace": 1, "remove": 1,
         })
+
+    # @spec SPEC-008#REQ-001 @adr ADR-008#DEC-001
+    def test_unknown_attribute_exposes_the_underlying_value(self):
+        self.fs.extra = object()
+        self.assertIs(self.meter.extra, self.fs.extra)
+        self.assertEqual(self.meter.stats()["operations"], {})
 
     # @spec SPEC-008#REQ-002 @adr ADR-008#DEC-001 @adr ADR-008#DEC-002
     def test_wrapped_stream_counts_successful_reads_and_delegates_other_attributes(self):

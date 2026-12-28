@@ -4,7 +4,7 @@ from dataclasses import replace
 from hashlib import sha256
 import json
 import unittest
-from unittest.mock import patch
+from unittest.mock import call, patch
 
 from photoflow.model import PENDING, SIDECAR, Record, encoded
 from photoflow.moves import MoveJournal
@@ -142,6 +142,7 @@ class MoveJournalTests(unittest.TestCase):
                 before = dict(self.fs.data)
                 with self.assertRaises(ValueError):
                     self.journal.recover()
+                self.assertEqual(self.fs.read_bytes(journal), before[journal])
                 self.assertEqual(self.fs.data, before)
 
     # @spec SPEC-006#REQ-001 @adr ADR-006#DEC-001
@@ -199,8 +200,11 @@ class MoveJournalTests(unittest.TestCase):
                 prior = self.fs.data.get(path)
                 self.fs.put(path, data)
                 before = dict(self.fs.data)
-                with self.assertRaises(ValueError):
-                    self.journal.recover()
+                with patch.object(self.fs, "read_bytes", wraps=self.fs.read_bytes) as reads:
+                    with self.assertRaises(ValueError):
+                        self.journal.recover()
+                self.assertIn(call(journal), reads.call_args_list)
+                self.assertNotIn(call(other_journal), reads.call_args_list)
                 self.assertEqual(self.fs.data, before)
                 self.assertIn(other_journal, self.fs.data)
                 self.assertFalse(self.fs.exists(other_target))
