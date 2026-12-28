@@ -1,0 +1,78 @@
+"""Characterize content checks without touching live storage."""
+
+import hashlib
+import unittest
+
+from photoflow.content import fingerprint, same_bytes, stable
+from photoflow.ports import ChangedError
+from tests.fakes import MemoryFS
+
+
+class ContentTests(unittest.TestCase):
+    def setUp(self):
+        self.fs = MemoryFS()
+
+    # @spec SPEC-002#REQ-001 @adr ADR-002#DEC-001
+    def test_equal_signature_passes_and_changed_signature_reports_path(self):
+        self.fs.put("a.jpg", b"old")
+        before = self.fs.stat("a.jpg")
+        stable(self.fs, "a.jpg", before)
+
+        self.fs.put("a.jpg", b"new")
+        with self.assertRaisesRegex(ChangedError, "a[.]jpg"):
+            stable(self.fs, "a.jpg", before)
+
+    # @spec SPEC-002#REQ-002 @adr ADR-002#DEC-001 @adr ADR-002#DEC-002
+    def test_full_and_sample_hashes_cover_empty_short_and_multiblock_files(self):
+        for data in (b"", b"small", b"a" * 1024 + b"b" * (2 * 1024**2) + b"end"):
+            with self.subTest(size=len(data)):
+                self.fs.put("a.jpg", data)
+                self.assertEqual(
+                    fingerprint(self.fs, "a.jpg", self.fs.stat("a.jpg")),
+                    (hashlib.sha256(data).hexdigest(),
+                     hashlib.sha256(data[:1024]).hexdigest()),
+                )
+
+    # @spec SPEC-002#REQ-002 @adr ADR-002#DEC-001
+    def test_stale_signature_fails_before_the_stream_opens(self):
+        self.fs.put("a.jpg", b"old")
+        before = self.fs.stat("a.jpg")
+        self.fs.put("a.jpg", b"new")
+        self.fs.on_read = lambda path: self.fail(f"Opened changed file {path}")
+
+        with self.assertRaisesRegex(ChangedError, "a[.]jpg"):
+            fingerprint(self.fs, "a.jpg", before)
+
+    # @spec SPEC-002#REQ-002 @adr ADR-002#DEC-001
+    def test_fingerprint_rejects_a_change_after_opening(self):
+        self.fs.put("a.jpg", b"old")
+        self.fs.on_read = lambda path: self.fs.put(path, b"new")
+
+        with self.assertRaisesRegex(ChangedError, "a[.]jpg"):
+            fingerprint(self.fs, "a.jpg")
+
+    # @spec SPEC-002#REQ-003 @adr ADR-002#DEC-001 @adr ADR-002#DEC-002
+    def test_full_comparison_checks_content_and_unequal_lengths(self):
+        prefix = b"a" * (1024**2)
+        for left, right, equal in (
+            (b"", b"", True),
+            (prefix + b"b", prefix + b"b", True),
+            (prefix + b"b", prefix + b"c", False),
+            (prefix, prefix + b"b", False),
+            (prefix + b"b", prefix, False),
+        ):
+            with self.subTest(lengths=(len(left), len(right)), equal=equal):
+                self.fs.put("left.jpg", left)
+                self.fs.put("right.jpg", right)
+                self.assertIs(same_bytes(self.fs, "left.jpg", "right.jpg"), equal)
+
+    # @spec SPEC-002#REQ-003 @adr ADR-002#DEC-001 @adr ADR-002#DEC-002
+    def test_change_on_either_side_fails_even_on_a_difference(self):
+        for stale in ("left.jpg", "right.jpg"):
+            for right in (b"left", b"other"):
+                with self.subTest(stale=stale, right=right):
+                    self.fs.put("left.jpg", b"left")
+                    self.fs.put("right.jpg", right)
+                    self.fs.on_read = lambda _: self.fs.put(stale, b"changed")
+                    with self.assertRaisesRegex(ChangedError, stale):
+                        same_bytes(self.fs, "left.jpg", "right.jpg")

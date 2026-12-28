@@ -4,11 +4,16 @@ import { pairFromPage } from "../src/page-pairing.js";
 
 function harness() {
   const calls = [];
+  const inspected = [];
   return {
     calls,
+    inspected,
     ports: {
-      tabs: async () => [{ id: 4 }, { id: 5 }],
-      identity: async (id) => ({ account: id === 5 ? "expected" : "other" }),
+      tabs: async () => [{ id: 4 }, { id: 5 }, { id: 6 }],
+      identity: async (id) => {
+        inspected.push(id);
+        return { account: id >= 5 ? "expected" : "other" };
+      },
       pair: async (message) => {
         calls.push(message);
         return { state: "connecting" };
@@ -16,6 +21,7 @@ function harness() {
     },
   };
 }
+// @spec SPEC-004#REQ-001 @spec SPEC-004#REQ-002 @spec SPEC-004#REQ-003 @adr ADR-004#DEC-001 @adr ADR-004#DEC-002
 test("page pairing binds the endpoint to the sender and selects the matching Google account", async () => {
   const h = harness();
   const result = await pairFromPage(
@@ -27,16 +33,24 @@ test("page pairing binds the endpoint to the sender and selects the matching Goo
     { url: "https://localhost:8099/photos", frameId: 0, tab: { id: 9 } },
     h.ports,
   );
+  assert.deepEqual(h.inspected, [4, 5]);
   assert.deepEqual(result, { state: "connecting" });
   assert.deepEqual(h.calls, [
     { origin: "https://localhost:8099", tabId: 5, code: "x".repeat(43) },
   ]);
 });
+// @spec SPEC-004#REQ-001 @adr ADR-004#DEC-001
 test("untrusted pages, frames and invalid targets never inspect Google or pair", async () => {
   for (const sender of [
     { url: "https://evil.example/", frameId: 0, tab: { id: 9 } },
     { url: "https://localhost:8099/", frameId: 1, tab: { id: 9 } },
     { url: "http://localhost:8099/", frameId: 0, tab: { id: 9 } },
+    { url: "https://photos.lbsa71.net:444/", frameId: 0, tab: { id: 9 } },
+    { url: "https://localhost.example/", frameId: 0, tab: { id: 9 } },
+    { url: "https://user@localhost/", frameId: 0, tab: { id: 9 } },
+    { url: "https://:pass@localhost/", frameId: 0, tab: { id: 9 } },
+    { url: "https://localhost/", frameId: 0, tab: { id: "9" } },
+    { url: "https://localhost/", frameId: 0 },
   ]) {
     const h = harness();
     h.ports.tabs = async () => {
@@ -48,10 +62,12 @@ test("untrusted pages, frames and invalid targets never inspect Google or pair",
         sender,
         h.ports,
       ),
+      (error) => error.diagnostic?.code === "PAIR_ENDPOINT",
     );
     assert.equal(h.calls.length, 0);
   }
 });
+// @spec SPEC-004#REQ-003 @adr ADR-004#DEC-002
 test("an account mismatch preserves the existing pairing and sends no pair request", async () => {
   const h = harness();
   await assert.rejects(
@@ -63,4 +79,84 @@ test("an account mismatch preserves the existing pairing and sends no pair reque
     (error) => error.diagnostic.code === "PAIR_SESSION",
   );
   assert.equal(h.calls.length, 0);
+});
+
+// @spec SPEC-004#REQ-001 @adr ADR-004#DEC-001
+test("an unparseable sender URL fails before tab lookup", async () => {
+  const { ports } = harness();
+  ports.tabs = async () =>
+    assert.fail("Cannot query tabs for an invalid sender");
+  await assert.rejects(
+    pairFromPage(
+      { code: "x".repeat(43), account: "expected" },
+      { url: "invalid", frameId: 0, tab: { id: 9 } },
+      ports,
+    ),
+    TypeError,
+  );
+});
+
+// @spec SPEC-004#REQ-001 @spec SPEC-004#REQ-002 @spec SPEC-004#REQ-003 @adr ADR-004#DEC-001 @adr ADR-004#DEC-002
+test("production pairing accepts a well-formed maximum-length account identifier", async () => {
+  const account = "a".repeat(4096);
+  const code = "_x-".repeat(14) + "0";
+  const { ports, calls } = harness();
+  ports.identity = async () => ({ account });
+  await pairFromPage(
+    { account, code },
+    { url: "https://photos.lbsa71.net/studio", frameId: 0, tab: { id: 9 } },
+    ports,
+  );
+  assert.deepEqual(calls, [
+    { origin: "https://photos.lbsa71.net", tabId: 4, code },
+  ]);
+});
+
+// @spec SPEC-004#REQ-002 @adr ADR-004#DEC-002
+test("an invalid one-time code or account fails before reading tabs", async () => {
+  const { ports } = harness();
+  ports.tabs = async () =>
+    assert.fail("Cannot query tabs for an invalid message");
+  for (const message of [
+    { code: "x".repeat(42), account: "expected" },
+    { code: "x".repeat(44), account: "expected" },
+    { code: "x".repeat(42) + "+", account: "expected" },
+    { code: 123, account: "expected" },
+    { code: "x".repeat(43), account: "" },
+    { code: "x".repeat(43), account: 123 },
+    { code: "x".repeat(43), account: "a".repeat(4097) },
+  ]) {
+    await assert.rejects(
+      pairFromPage(
+        message,
+        { url: "https://localhost/", frameId: 0, tab: { id: 9 } },
+        ports,
+      ),
+      (error) => error.diagnostic?.code === "PAIR_CODE",
+    );
+  }
+});
+
+// @spec SPEC-004#REQ-003 @adr ADR-004#DEC-002
+test("lookup and pairing errors propagate without another pairing attempt", async () => {
+  const error = new Error("adapter error");
+  for (const failingPort of ["tabs", "identity", "pair"]) {
+    const { ports, calls, inspected } = harness();
+    let attempts = 0;
+    ports[failingPort] = async () => {
+      attempts++;
+      throw error;
+    };
+    await assert.rejects(
+      pairFromPage(
+        { code: "x".repeat(43), account: "expected" },
+        { url: "https://localhost/", frameId: 0, tab: { id: 9 } },
+        ports,
+      ),
+      (failure) => failure === error,
+    );
+    assert.equal(attempts, 1);
+    assert.deepEqual(calls, []);
+    assert.deepEqual(inspected, failingPort === "pair" ? [4, 5] : []);
+  }
 });

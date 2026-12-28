@@ -4,13 +4,14 @@ import { batchOperation, routeFromScope } from "./batch.js";
 import { queryScope, normalizeFilters } from "./query.js";
 import { parseRoute, routeURL } from "./routes.js";
 
+// @spec SPEC-003#REQ-001 @adr ADR-003#DEC-001
 test("label operations preserve names containing commas and separate reset from clear", () => {
   assert.deepEqual(
     batchOperation({
       action: "labels",
       field: "people",
       mode: "add",
-      value: "Ellen\nDoe, Jane\nEllen",
+      value: " Ellen  \n\nDoe, Jane\nEllen",
     }),
     { action: "metadata", add: { people: ["Ellen", "Doe, Jane"] } },
   );
@@ -36,6 +37,7 @@ test("label operations preserve names containing commas and separate reset from 
     batchOperation({ action: "labels", field: "tags", mode: "add", value: "" }),
   );
 });
+// @spec SPEC-003#REQ-002 @adr ADR-003#DEC-001
 test("favourite no is an explicit false override", () => {
   assert.deepEqual(batchOperation({ action: "favorite", value: "no" }), {
     action: "metadata",
@@ -46,6 +48,7 @@ test("favourite no is an explicit false override", () => {
     reset: ["favorite"],
   });
 });
+// @spec SPEC-003#REQ-003 @adr ADR-003#DEC-002
 test("opening a saved scope restores its predicates and resets pagination", () => {
   const route = routeFromScope({
     folder: "folders/Family",
@@ -57,9 +60,14 @@ test("opening a saved scope restores its predicates and resets pagination", () =
   assert.equal(route.folder, "folders/Family");
   assert.equal(route.query, "Christmas");
   assert.equal(route.offset, 0);
+  assert.equal(route.photoId, null);
+  assert.equal(route.login, false);
+  assert.equal(route.next, null);
+  assert.deepEqual(route.scope, { duplicates: true });
   assert.deepEqual(route.filters, { people: ["Ellen"] });
 });
 
+// @spec SPEC-003#REQ-003 @adr ADR-003#DEC-002
 test("every saved scope combination survives navigation and photo links", () => {
   const canonical = (scope) => ({
     q: "",
@@ -99,6 +107,7 @@ test("every saved scope combination survives navigation and photo links", () => 
         }
 });
 
+// @spec SPEC-003#REQ-003 @adr ADR-003#DEC-002
 test("ordinary saved view URLs stay concise", () => {
   assert.equal(
     routeURL(routeFromScope({ filters: { people: ["Ellen"] } })),
@@ -112,4 +121,80 @@ test("ordinary saved view URLs stay concise", () => {
     routeURL(routeFromScope({ folder: ".", filters: {} })),
     "/folders",
   );
+});
+
+// @spec SPEC-003#REQ-001 @adr ADR-003#DEC-001
+test("remove retains its mode and requires at least one label", () => {
+  const draft = { action: "labels", field: "albums", mode: "remove" };
+  assert.deepEqual(batchOperation({ ...draft, value: " Trip\r\n" }), {
+    action: "metadata",
+    remove: { albums: ["Trip"] },
+  });
+  assert.throws(() => batchOperation(draft), /Enter at least one label/);
+  assert.deepEqual(
+    batchOperation({ ...draft, mode: "replace", value: "Trip" }),
+    {
+      action: "metadata",
+      set: { albums: ["Trip"] },
+    },
+  );
+});
+
+// @spec SPEC-003#REQ-002 @adr ADR-003#DEC-001
+test("date overrides, exact destination and parameterless actions keep their intent", () => {
+  assert.deepEqual(batchOperation({ action: "favorite", value: "yes" }), {
+    action: "metadata",
+    set: { favorite: true },
+  });
+  assert.deepEqual(batchOperation({ action: "date", value: "2018-12-24" }), {
+    action: "metadata",
+    set: { capture_time: "2018-12-24" },
+  });
+  assert.deepEqual(batchOperation({ action: "date" }), {
+    action: "metadata",
+    set: { capture_time: null },
+  });
+  assert.deepEqual(batchOperation({ action: "date", mode: "reset" }), {
+    action: "metadata",
+    reset: ["capture_time"],
+  });
+  assert.throws(
+    () => batchOperation({ action: "move" }),
+    /Choose a destination/,
+  );
+  assert.deepEqual(batchOperation({ action: "move", value: "folder-a" }), {
+    action: "move",
+    folder_id: "folder-a",
+  });
+  for (const action of ["trash", "restore"]) {
+    assert.deepEqual(batchOperation({ action, value: "unused" }), { action });
+  }
+});
+
+// @spec SPEC-003#REQ-003 @adr ADR-003#DEC-002
+test("saved scopes use the first matching collection and reset other route fields", () => {
+  const scope = {
+    trash: true,
+    favorite: true,
+    duplicates: true,
+    folder: "folders/Family",
+  };
+  assert.equal(routeFromScope(scope).tab, "Trash");
+  assert.equal(routeFromScope({ ...scope, trash: false }).tab, "Folders");
+  assert.equal(
+    routeFromScope({ favorite: true, duplicates: true }).tab,
+    "Favorites",
+  );
+  assert.equal(routeFromScope({ duplicates: true }).tab, "Duplicates");
+  assert.deepEqual(routeFromScope({}), {
+    tab: "Photos",
+    query: "",
+    folder: ".",
+    filters: {},
+    offset: 0,
+    photoId: null,
+    login: false,
+    next: null,
+    scope: {},
+  });
 });

@@ -106,11 +106,8 @@
     },
     {
       "path": "apps/photoflow/photoflow/content.py",
-      "rules": [
-        "spec",
-        "adr"
-      ],
-      "exception": "UNREVIEWED"
+      "rules": [],
+      "exception": null
     },
     {
       "path": "apps/photoflow/photoflow/data/README.md",
@@ -958,19 +955,13 @@
     },
     {
       "path": "apps/web/ui/src/batch.js",
-      "rules": [
-        "spec",
-        "adr"
-      ],
-      "exception": "UNREVIEWED"
+      "rules": [],
+      "exception": null
     },
     {
       "path": "apps/web/ui/src/batch.test.js",
-      "rules": [
-        "spec",
-        "adr"
-      ],
-      "exception": "UNREVIEWED"
+      "rules": [],
+      "exception": null
     },
     {
       "path": "apps/web/ui/src/filters.css",
@@ -1504,11 +1495,8 @@
     },
     {
       "path": "packages/google-photos/src/page-pairing.js",
-      "rules": [
-        "spec",
-        "adr"
-      ],
-      "exception": "UNREVIEWED"
+      "rules": [],
+      "exception": null
     },
     {
       "path": "packages/google-photos/src/policy.js",
@@ -1740,11 +1728,8 @@
     },
     {
       "path": "packages/google-photos/test/page-pairing.test.js",
-      "rules": [
-        "spec",
-        "adr"
-      ],
-      "exception": "UNREVIEWED"
+      "rules": [],
+      "exception": null
     },
     {
       "path": "packages/google-photos/test/policy.test.js",
