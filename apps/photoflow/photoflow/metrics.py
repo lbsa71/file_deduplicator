@@ -100,9 +100,10 @@ class MeteredFileSystem:
     # @spec SPEC-008#REQ-001 @spec SPEC-008#REQ-002 @adr ADR-008#DEC-001 @adr ADR-008#DEC-002
     def atomic_write(self, path, data, *, replace=True):
         self.operations['atomic_write'] += 1
-        self.fs.atomic_write(path, data, replace=replace)
+        result = self.fs.atomic_write(path, data, replace=replace)
         self._file(path)['atomic_writes'] += 1
         self._file(path)['written_bytes'] += len(data)
+        return result
 
     # @spec SPEC-008#REQ-001 @adr ADR-008#DEC-001
     def move_no_replace(self, source, target):

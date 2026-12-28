@@ -79,5 +79,5 @@ class SourceCache:
                 # @spec SPEC-005#REQ-003 @adr ADR-005#DEC-003
                 self.dirty.remove(name)
             # @spec SPEC-005#REQ-003 @adr ADR-005#DEC-003
-            except (OSError, ValueError, RecursionError) as error:
+            except (OSError, ValueError, RecursionError, OverflowError) as error:
                 self.summary.warnings.append(f'source_cache_write_failed: {path}: {error}')

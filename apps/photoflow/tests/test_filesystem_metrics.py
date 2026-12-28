@@ -98,6 +98,14 @@ class FilesystemMetricsTests(unittest.TestCase):
         })
 
     # @spec SPEC-008#REQ-001 @spec SPEC-008#REQ-002 @adr ADR-008#DEC-001 @adr ADR-008#DEC-002
+    def test_successful_write_forwards_replace_and_delegate_result(self):
+        result = object()
+        with patch.object(self.fs, "atomic_write", return_value=result) as write:
+            self.assertIs(self.meter.atomic_write("a.jpg", b"media", replace=False), result)
+            write.assert_called_once_with("a.jpg", b"media", replace=False)
+        self.assertEqual(self.meter.stats()["files"]["media"], {"atomic_writes": 1, "written_bytes": 5})
+
+    # @spec SPEC-008#REQ-001 @spec SPEC-008#REQ-002 @adr ADR-008#DEC-001 @adr ADR-008#DEC-002
     def test_failed_calls_propagate_and_do_not_create_completed_payload_counts(self):
         failure = OSError("failure")
         for method, args, kwargs in (
@@ -135,6 +143,12 @@ class FilesystemMetricsTests(unittest.TestCase):
         for phrase in ("filesystem port calls", "payload bytes", "internal path checks",
                        "ExifTool reads", "kernel syscalls", "physical device I/O"):
             self.assertIn(phrase, current["scope"])
+        current["files"]["media"]["read_bytes"] = -1
+        current["files"].clear()
+        current["operations"]["read_bytes"] = -1
+        current.clear()
+        self.assertEqual(self.meter.stats()["files"]["media"]["read_bytes"], 10)
+        self.assertEqual(self.meter.stats()["operations"]["read_bytes"], 2)
 
     # @spec SPEC-008#REQ-001 @spec SPEC-008#REQ-002 @adr ADR-008#DEC-001 @adr ADR-008#DEC-002
     def test_failed_non_payload_operations_keep_their_arguments_and_error(self):

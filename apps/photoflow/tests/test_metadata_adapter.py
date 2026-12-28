@@ -180,6 +180,7 @@ class OfflineGeocoderTests(unittest.TestCase):
             (0, "[null]", "Unexpected geolocation output"),
             (0, "[42]", "Unexpected geolocation output"),
             (0, "[[\"GeolocationCity\"]]", "Unexpected geolocation output"),
+            (0, "", "result count"),
             (1, "", "result count"),
             (0, "[{}] [{}]", "result count"),
         )

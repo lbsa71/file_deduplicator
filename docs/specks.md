@@ -275,3 +275,13 @@ Pass a singleton array containing a scalar, array or null through the fake
 ExifTool subprocess. Prove these shapes cannot complete a lookup. Check
 member type before mapping its fields, then rerun the adapter suite.
 Also change each dataset file independently and compare provider versions.
+
+## Cache overflow, historical timestamps and metric delegation
+
+Inject an overflow for one dirty shard and show that the next shard can
+still save. Feed an offset-free historical decision into migration and
+require zero output writes. Use the same timestamp validation on stored
+and reconstructed decisions. Have a fake atomic-write delegate return an
+opaque value and verify that the metrics wrapper forwards it along with
+the call's arguments. Run each failing case before correcting the adapters.
+Also test the exact pairing order and empty geocoder output on success.

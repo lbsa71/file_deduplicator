@@ -25,16 +25,21 @@ function harness() {
 // @spec SPEC-004#REQ-001 @spec SPEC-004#REQ-002 @spec SPEC-004#REQ-003 @adr ADR-004#DEC-001 @adr ADR-004#DEC-002
 test("page pairing binds the endpoint to the sender and selects the matching Google account", async () => {
   const h = harness();
-  const candidates = [{ id: 4 }, { id: 5 }, { id: 6 }];
+  const candidates = [{ id: 4 }, { id: 6 }, { id: 5 }];
+  const receipt = { state: "connecting" };
   let tabReads = 0;
   h.ports.tabs = async () => {
     tabReads++;
     return candidates;
   };
   h.ports.identity = async (id) => {
-    if (id === 6) assert.fail("Later tab was inspected after the match");
+    if (id === 5) assert.fail("Later tab was inspected after the match");
     h.inspected.push(id);
     return { account: id === 4 ? "other" : "expected" };
+  };
+  h.ports.pair = async (target) => {
+    h.calls.push(target);
+    return receipt;
   };
   const result = await pairFromPage(
     {
@@ -46,13 +51,13 @@ test("page pairing binds the endpoint to the sender and selects the matching Goo
     h.ports,
   );
   assert.equal(tabReads, 1);
-  assert.deepEqual(h.inspected, [4, 5]);
-  assert.deepEqual(result, { state: "connecting" });
+  assert.deepEqual(h.inspected, [4, 6]);
+  assert.equal(result, receipt);
   assert.deepEqual(h.calls, [
-    { origin: "https://localhost:8099", tabId: 5, code: "x".repeat(43) },
+    { origin: "https://localhost:8099", tabId: 6, code: "x".repeat(43) },
   ]);
 });
-// @spec SPEC-004#REQ-001 @adr ADR-004#DEC-001
+// @spec SPEC-004#REQ-001 @spec SPEC-004#REQ-003 @adr ADR-004#DEC-001 @adr ADR-004#DEC-002
 test("untrusted pages, frames and invalid targets never inspect Google or pair", async () => {
   for (const sender of [
     { url: "https://localhost/", tab: { id: 9 } },
@@ -151,10 +156,14 @@ test("production sender on default HTTPS port :443 pairs with a maximum-length a
   ]);
 });
 
-// @spec SPEC-004#REQ-001 @adr ADR-004#DEC-001
+// @spec SPEC-004#REQ-001 @spec SPEC-004#REQ-003 @adr ADR-004#DEC-001 @adr ADR-004#DEC-002
 test("production HTTPS on a non-default port is rejected before tab enumeration", async () => {
-  const { ports } = harness();
-  ports.tabs = async () => assert.fail("Unexpected Google tab enumeration");
+  const { ports, inspected, calls } = harness();
+  let tabsRead = 0;
+  ports.tabs = async () => {
+    tabsRead++;
+    return [{ id: 5 }];
+  };
   await assert.rejects(
     pairFromPage(
       { code: "x".repeat(43), account: "expected" },
@@ -163,6 +172,9 @@ test("production HTTPS on a non-default port is rejected before tab enumeration"
     ),
     { diagnostic: { code: "PAIR_ENDPOINT" }, message: "Page pairing stopped" },
   );
+  assert.equal(tabsRead, 0);
+  assert.deepEqual(inspected, []);
+  assert.deepEqual(calls, []);
 });
 
 // @spec SPEC-004#REQ-001 @spec SPEC-004#REQ-002 @spec SPEC-004#REQ-003 @adr ADR-004#DEC-001 @adr ADR-004#DEC-002
@@ -187,11 +199,17 @@ test("an invalid one-time code or account fails before reading tabs", async () =
   assert.deepEqual(inspected, [4, 5]);
   assert.equal(calls.length, 1);
   tabReads.length = inspected.length = calls.length = 0;
+  const arrayEnvelope = Object.defineProperty([], "code", {
+    get() {
+      assert.fail("Read code on an invalid envelope");
+    },
+  });
   for (const message of [
     null,
     undefined,
     [],
     Object.assign([], { code: "x".repeat(43), account: "expected" }),
+    arrayEnvelope,
     "invalid",
     { code: "x".repeat(42), account: "expected" },
     { code: "x".repeat(44), account: "expected" },
@@ -212,7 +230,7 @@ test("an invalid one-time code or account fails before reading tabs", async () =
   assert.deepEqual(calls, []);
 });
 
-// @spec SPEC-004#REQ-002 @adr ADR-004#DEC-002
+// @spec SPEC-004#REQ-002 @spec SPEC-004#REQ-003 @adr ADR-004#DEC-002
 test("an invalid account with a valid code and sender makes no adapter calls", async () => {
   const { ports, calls, inspected } = harness();
   let tabsRead = 0;
@@ -294,6 +312,10 @@ test("account text passes through the shape gate and must match exactly", async 
   ports.tabs = async () => {
     listed++;
     return originalTabs();
+  };
+  ports.identity = async (id) => {
+    inspected.push(id);
+    return { account: "" };
   };
   const sender = { url: "https://localhost/", frameId: 0, tab: { id: 9 } };
   await assert.rejects(

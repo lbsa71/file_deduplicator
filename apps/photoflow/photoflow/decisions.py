@@ -21,6 +21,16 @@ def decision_path(sha):
     return f'{DECISIONS}/{sha}.json'
 
 
+# @spec SPEC-007#REQ-001 @spec SPEC-007#REQ-003 @adr ADR-007#DEC-001 @adr ADR-007#DEC-003
+def _decision_time(value, context):
+    if not isinstance(value, str):
+        raise ValueError(f'invalid photo decision: {context}')
+    parsed = datetime.fromisoformat(value)
+    if parsed.tzinfo is None:
+        raise ValueError(f'invalid photo decision: {context}')
+    return parsed
+
+
 # @spec SPEC-007#REQ-001 @adr ADR-007#DEC-001
 def read_decisions(fs, sha):
     path = decision_path(sha)
@@ -35,10 +45,9 @@ def read_decisions(fs, sha):
     for field, decision in data.items():
         if (not isinstance(decision, dict) or 'value' not in decision
                 or (type(decision['value']) is not bool
-                    and not (field == 'favorite' and decision['value'] is None))
-                or not isinstance(decision.get('at'), str)
-                or datetime.fromisoformat(decision['at']).tzinfo is None):
+                    and not (field == 'favorite' and decision['value'] is None))):
             raise ValueError(f'invalid photo decision: {path}')
+        _decision_time(decision.get('at'), path)
     return data
 
 
@@ -92,7 +101,7 @@ def library_decisions(fs, library_id, batch, *, dry_run):
             seen.add(field)
             decisions = historical.setdefault(sha, {})
             previous = decisions.get(field)
-            at = datetime.fromisoformat(event['at'])
+            at = _decision_time(event['at'], record.id)
             # @spec SPEC-007#REQ-003 @adr ADR-007#DEC-003
             if previous is None or at > datetime.fromisoformat(previous['at']):
                 decisions[field] = {'value': value, 'at': event['at'], 'record_id': record.id}

@@ -182,6 +182,18 @@ class LocalDecisionTests(unittest.TestCase):
                 })
 
     # @spec SPEC-007#REQ-003 @adr ADR-007#DEC-003
+    def test_selected_historical_timestamp_requires_an_offset_before_migration(self):
+        valid = self.record(1, [("restored", "2025-01-03T00:00:00Z", {})])
+        for at in ("invalid", "2025-01-04T00:00:00"):
+            with self.subTest(at=at):
+                invalid = self.record(2, [("metadata_edited", at, {"set": {"favorite": True}})])
+                with patch.object(self.fs, "atomic_write", wraps=self.fs.atomic_write) as write:
+                    with self.assertRaises(ValueError):
+                        library_decisions(self.fs, self.library,
+                                          [self.item(valid), self.item(invalid)], dry_run=False)
+                    write.assert_not_called()
+
+    # @spec SPEC-007#REQ-003 @adr ADR-007#DEC-003
     def test_historical_event_before_content_change_does_not_apply(self):
         record = self.record(1, [
             ("trashed", "2025-01-01T00:00:00Z", {}),

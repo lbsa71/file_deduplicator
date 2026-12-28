@@ -302,6 +302,29 @@ class SourceCacheTests(unittest.TestCase):
         self.assertEqual(self.cache.get(self.source, self.signature), self.value)
 
     # @spec SPEC-005#REQ-003 @adr ADR-005#DEC-001 @adr ADR-005#DEC-003
+    def test_overflow_saves_later_dirty_shards_and_retries_the_failed_shard(self):
+        names = ["inbox/b.jpg.json", "inbox/c.jpg.json"]
+        for name in names:
+            self.cache.put(name, self.signature, self.value)
+        first, second = sorted(self.shard(name) for name in names)
+        original = self.fs.atomic_write
+
+        def write(path, data):
+            if path == first:
+                raise OverflowError("file offset")
+            return original(path, data)
+
+        with patch.object(self.fs, "atomic_write", side_effect=write):
+            self.cache.save()
+        self.assertFalse(self.fs.exists(first))
+        self.assertTrue(self.fs.exists(second))
+        self.assertIn("source_cache_write_failed", self.summary.warnings[0])
+        self.assertEqual(self.summary.source_cache_writes, 1)
+        with patch.object(self.fs, "atomic_write", wraps=original) as retry:
+            self.cache.save()
+            self.assertEqual([item.args[0] for item in retry.call_args_list], [first])
+
+    # @spec SPEC-005#REQ-003 @adr ADR-005#DEC-001 @adr ADR-005#DEC-003
     def test_replacing_entry_persists_complete_changed_signature_and_payload(self):
         shard = self.shard(self.source)
         self.fs.put(shard, encoded(self.payload()))
