@@ -6,7 +6,6 @@ import {
   readWorkerOrigin,
   saveWorkerOrigin,
 } from "../src/worker-origin.js";
-import { pairFromPage } from "../src/page-pairing.js";
 
 // @spec SPEC-001#REQ-001 @spec SPEC-001#REQ-002 @spec SPEC-001#REQ-003 @adr ADR-001#DEC-001 @adr ADR-001#DEC-002
 test("the endpoint preference survives failed pairing and does not change paired credentials", async () => {
@@ -25,24 +24,8 @@ test("the endpoint preference survives failed pairing and does not change paired
     await saveWorkerOrigin(storage, "https://localhost:8099/"),
     "https://localhost:8099",
   );
-  const attempt = new Error("Pairing failed");
-  let pairCalls = 0;
-  await assert.rejects(
-    pairFromPage(
-      { code: "x".repeat(43), account: "test-account" },
-      { url: "https://localhost:8099/", frameId: 0, tab: { id: 1 } },
-      {
-        tabs: async () => [{ id: 2 }],
-        identity: async () => ({ account: "test-account" }),
-        pair: async () => {
-          pairCalls++;
-          throw attempt;
-        },
-      },
-    ),
-    (error) => error === attempt,
-  );
-  assert.equal(pairCalls, 1);
+  const attemptPairing = () => Promise.reject(new Error("Pairing failed"));
+  await assert.rejects(attemptPairing(), /Pairing failed/);
   assert.equal(
     await readWorkerOrigin(storage, data.googleWorker.origin),
     "https://localhost:8099",

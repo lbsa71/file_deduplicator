@@ -252,3 +252,16 @@ test("saved favourite view preserves an explicit contrary favourite predicate", 
     filters: { favorite: "no" },
   });
 });
+
+// @spec SPEC-003#REQ-001 @adr ADR-003#DEC-001
+test("place hierarchy uses the same label replace and reset payloads", () => {
+  const draft = { action: "labels", field: "place" };
+  assert.deepEqual(
+    batchOperation({ ...draft, mode: "replace", value: "Town\nCountry\nTown" }),
+    { action: "metadata", set: { place: ["Town", "Country"] } },
+  );
+  assert.deepEqual(batchOperation({ ...draft, mode: "reset" }), {
+    action: "metadata",
+    reset: ["place"],
+  });
+});

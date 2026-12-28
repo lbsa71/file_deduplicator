@@ -147,3 +147,8 @@ recursion failure that bypassed the cache miss, and duplicate writes after a
 successful save. Reproduce all three cases on memory storage, then validate
 the parsed version precisely, catch the parser failure, and clear each
 successful dirty flag. Verify that a failed shard remains retryable.
+
+Keep the preference suite independent of page pairing. Exercise place
+replacement and reset, record tab enumeration for a shape-valid account,
+and count move events in recovery fixtures. Cite the file setup and hash
+returns where the review identified missing authority.

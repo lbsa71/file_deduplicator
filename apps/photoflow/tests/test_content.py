@@ -11,6 +11,7 @@ from tests.fakes import MemoryFS
 
 
 class ContentTests(unittest.TestCase):
+    # @spec SPEC-002#REQ-001 @spec SPEC-002#REQ-002 @spec SPEC-002#REQ-003 @spec SPEC-002#REQ-004 @adr ADR-002#DEC-001 @adr ADR-002#DEC-002
     def setUp(self):
         self.fs = MemoryFS()
 

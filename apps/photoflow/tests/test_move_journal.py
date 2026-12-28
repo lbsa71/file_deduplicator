@@ -99,6 +99,8 @@ class MoveJournalTests(unittest.TestCase):
         published = json.loads(self.fs.data[self.new])
         self.assertEqual(published["record_id"], intended["record_id"])
         self.assertEqual(published["history"], intended["history"])
+        self.assertEqual(sum(event["type"] == "moved" for event in published["history"]),
+                         sum(event["type"] == "moved" for event in intended["history"]))
         self.assertEqual(self.fs.data[PENDING + "/note.txt"], b"unrelated")
 
     # @spec SPEC-006#REQ-002 @spec SPEC-006#REQ-003 @adr ADR-006#DEC-001 @adr ADR-006#DEC-002 @adr ADR-006#DEC-003
@@ -124,6 +126,7 @@ class MoveJournalTests(unittest.TestCase):
         intent = json.loads(self.fs.data[journal])
         for patch_fields in (
             {"schema_version": 2}, {"library_id": "foreign"},
+            {"record": {**intent["record"], "library_id": "foreign"}},
             {"target": "undated/wrong.jpg"}, {"source": "../outside.jpg"},
             {"old_sidecar": self.source}, {"sha256": "0" * 64},
         ):
@@ -173,6 +176,7 @@ class MoveJournalTests(unittest.TestCase):
         }))
         for path, data in (
             (self.new, Record.create(self.foreign_id, self.library, self.target).to_bytes()),
+            (self.old, Record.create(self.foreign_id, self.library, self.source).to_bytes()),
             (self.source, b"wrong source"),
             (self.target, b"wrong target"),
         ):

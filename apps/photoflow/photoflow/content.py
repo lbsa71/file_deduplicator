@@ -30,6 +30,7 @@ def fingerprint(fs, path, expected=None):
             full.update(block)
     # @spec SPEC-002#REQ-002 @adr ADR-002#DEC-001
     stable(fs, path, before)
+    # @spec SPEC-002#REQ-002 @adr ADR-002#DEC-002
     return full.hexdigest(), hashlib.sha256(prefix).hexdigest()
 
 
@@ -43,4 +44,5 @@ def same_bytes(fs, left, right):
     # @spec SPEC-002#REQ-004 @adr ADR-002#DEC-001
     stable(fs, left, before_left)
     stable(fs, right, before_right)
+    # @spec SPEC-002#REQ-003 @spec SPEC-002#REQ-004 @adr ADR-002#DEC-001 @adr ADR-002#DEC-002
     return result
