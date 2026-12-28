@@ -32,12 +32,13 @@ export async function pairFromPage(message, sender, { tabs, identity, pair }) {
     account.length > 4096
   )
     throw fail("PAIR_CODE");
-  // @spec SPEC-004#REQ-003 @adr ADR-004#DEC-001 @adr ADR-004#DEC-002
+  // @spec SPEC-004#REQ-003 @adr ADR-004#DEC-002
   for (const { id: tabId } of await tabs()) {
     const current = await identity(tabId);
-    // @spec SPEC-004#REQ-003 @adr ADR-004#DEC-001 @adr ADR-004#DEC-002
+    // @spec SPEC-004#REQ-003 @adr ADR-004#DEC-002
     if (current?.account === account)
       return pair({
+        // @spec SPEC-004#REQ-003 @adr ADR-004#DEC-001
         origin: workerOrigin(url.origin),
         code,
         tabId,

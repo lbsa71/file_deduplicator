@@ -303,7 +303,8 @@ class ExifToolReader:
         except subprocess.SubprocessError as error:
             raise ValueError(f'ExifTool extraction failed for {path}: {error}') from error
         rows = json.loads(result.stdout)
-        if len(rows) != 1 or not isinstance(rows[0], dict):
+        # @spec SPEC-010#REQ-001 @adr ADR-010#DEC-001
+        if not isinstance(rows, list) or len(rows) != 1 or not isinstance(rows[0], dict):
             raise ValueError('ExifTool must return exactly one metadata object')
         return self._metadata(rows[0])
 

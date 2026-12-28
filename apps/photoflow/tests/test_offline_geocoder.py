@@ -79,6 +79,16 @@ class OfflineGeocoderTests(unittest.TestCase):
             capture_output=True, text=True, timeout=120,
         )
 
+    # @spec SPEC-009#REQ-002 @adr ADR-009#DEC-002
+    def test_line_breaks_do_not_reach_the_process_argument_stream(self):
+        for directory, latitude in (("/mock/geo\nextra", 59.3),
+                                    ("/mock/geo", "59.3\rextra")):
+            with self.subTest(directory=directory, latitude=latitude):
+                with self.assertRaisesRegex(ValueError, "line break"):
+                    provider = self.geocoder.ExifToolGeocoder(database=directory)
+                    provider.lookup_many([{"latitude": latitude, "longitude": 18}])
+                self.run_tool.assert_not_called()
+
     # @spec SPEC-009#REQ-003 @adr ADR-009#DEC-002
     def test_rejects_process_errors_and_incomplete_batches(self):
         provider = self.geocoder.ExifToolGeocoder(database="/mock/geo")

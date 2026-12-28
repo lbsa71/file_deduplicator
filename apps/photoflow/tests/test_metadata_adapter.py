@@ -18,6 +18,36 @@ class FakePaths:
 
 
 class ExifToolTests(unittest.TestCase):
+    # @spec SPEC-010#REQ-001 @adr ADR-010#DEC-001
+    @patch('photoflow.adapters.subprocess.run')
+    def test_individual_read_rejects_object_and_wrong_cardinality(self, run):
+        for output in ('{"unexpected":true}', '[]', '[{},{}]', '[null]'):
+            with self.subTest(output=output):
+                run.side_effect = [subprocess.CompletedProcess([], 0, '13.0\n'),
+                                   subprocess.CompletedProcess([], 0, output)]
+                reader = ExifToolReader(FakePaths())
+                with self.assertRaisesRegex(ValueError, 'exactly one metadata object'):
+                    reader.read('album/a.jpg')
+                self.assertEqual(run.call_args.args[0][-1], '/library/album/a.jpg')
+
+    # @spec SPEC-010#REQ-001 @spec SPEC-010#REQ-002 @adr ADR-010#DEC-001 @adr ADR-010#DEC-002
+    @patch('photoflow.adapters.subprocess.run')
+    def test_prepared_row_is_consumed_and_missing_row_is_read_individually(self, run):
+        run.side_effect = [subprocess.CompletedProcess([], 0, '13.0\n'),
+            subprocess.CompletedProcess([], 0, '[{"SourceFile":"/library/a.jpg","Value":1}]'),
+            subprocess.CompletedProcess([], 0, '[{"Value":2}]'),
+            subprocess.CompletedProcess([], 0, '[{"ExifTool:Error":"corrupt media"}]')]
+        reader = ExifToolReader(FakePaths())
+        reader.prepare(['a.jpg', 'missing.jpg'])
+        self.assertEqual(reader.read('a.jpg'), {'Value': 1})
+        self.assertEqual(run.call_count, 2)
+        self.assertEqual(reader.read('a.jpg'), {'Value': 2})
+        self.assertEqual(run.call_args.args[0][-1], '/library/a.jpg')
+        with self.assertRaisesRegex(ValueError, 'corrupt media'):
+            reader.read('missing.jpg')
+        self.assertEqual(run.call_args.args[0][-1], '/library/missing.jpg')
+        self.assertEqual(run.call_count, 4)
+
     # @spec SPEC-010#REQ-002 @adr ADR-010#DEC-002
     @patch('photoflow.adapters.subprocess.run')
     def test_prepared_batch_reuses_one_tool_process_for_multiple_reads(self, run):

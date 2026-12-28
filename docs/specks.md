@@ -299,3 +299,11 @@ That changes the unit command and requires rebuilding the affected ratings.
 Keep the existing isolated metadata tests and trace their version, batch
 and fallback evidence to the reader contract. Select the reader class
 independently of the filesystem, clock and UUID adapters in its module.
+
+## Validate ExifTool argument and result boundaries
+
+Use the fake subprocess to show that a multiline geocoder argument would
+reach the stdin argument file. Reject the argument before dispatch.
+For embedded metadata, reject a singleton JSON object outside the required
+array. Exercise consumption of a prepared row, individual fallback, and
+typed errors through the same mocked process boundary.

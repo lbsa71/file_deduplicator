@@ -30,16 +30,24 @@ class ExifToolGeocoder:
 
     # @spec SPEC-009#REQ-002 @spec SPEC-009#REQ-003 @adr ADR-009#DEC-002
     def lookup_many(self, locations):
+        # @spec SPEC-009#REQ-002 @adr ADR-009#DEC-002
+        database = str(self.database)
+        if '\r' in database or '\n' in database:
+            raise ValueError("Offline geolocation database path contains a line break")
         args = []
         for location in locations:
+            # @spec SPEC-009#REQ-002 @adr ADR-009#DEC-002
+            coordinates = f"{location['latitude']},{location['longitude']}"
+            if '\r' in coordinates or '\n' in coordinates:
+                raise ValueError("Offline geolocation coordinates contain a line break")
             args.extend(
                 [
                     "-api",
-                    f"GeoDir={self.database}",
+                    f"GeoDir={database}",
                     "-api",
                     "GeolocMaxDist=100",
                     "-api",
-                    f"geolocation={location['latitude']},{location['longitude']}",
+                    f"geolocation={coordinates}",
                     "-j",
                     "-n",
                     "-execute",
@@ -70,6 +78,7 @@ class ExifToolGeocoder:
             if not isinstance(value, list) or len(value) != 1 or not isinstance(value[0], dict):
                 raise ValueError("Unexpected geolocation output")
             raw = value[0]
+            # @spec SPEC-009#REQ-003 @adr ADR-009#DEC-002
             fields = {
                 "GeolocationCity": "city",
                 "GeolocationSubregion": "subregion",
