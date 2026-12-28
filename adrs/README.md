@@ -12,3 +12,4 @@ Earlier [web decisions](../apps/web/spec/README.md) remain in their original dir
 
 - [Isolate imported source caching from authoritative files](ADR-005.md)
 - [Replay one intended move and sidecar publication](ADR-006.md)
+- [Keep dated local photo decisions outside the catalog](ADR-007.md)
