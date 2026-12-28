@@ -43,7 +43,7 @@ short-read streams are outside this contract.
 - When the opened streams contain different bytes, changing either path
   after both opens still raises a signature error.
 - Acquire streams using the filesystem context manager. A stream open or
-  read failure reaches the caller unchanged instead of producing a digest or a
+  read failure, including a stream read raising `StopIteration`, reaches the caller unchanged instead of producing a digest or a
   comparison. The context closes streams that already opened.
 
 Use independent in-memory streams to model both kinds of race. Replacing a

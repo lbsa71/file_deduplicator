@@ -14,8 +14,9 @@ pass through the identifiers to the server's validation, and the favourite
 branch treats any non-reset value other than `yes` as false. The empty-value rule applies before dispatch for every label mode except
 Reset and Replace. For nonempty labels, the serializer sets the computed
 property named by the mode. If an unsupported mode equals `action`, that
-computed property replaces the discriminator and the server rejects the
-resulting operation. An unsupported mode with no labels
+computed property replaces the discriminator. A draft for tags in mode
+`action` with value `Trip` serializes as `{"action":{"tags":["Trip"]}}`.
+The server rejects this operation. An unsupported mode with no labels
 reports the same missing-label error as Add and Remove. The form only offers
 the supported actions and modes.
 

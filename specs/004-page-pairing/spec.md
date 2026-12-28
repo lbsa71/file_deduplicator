@@ -27,7 +27,8 @@ lookup and pairing untouched. Tests record each adapter call independently.
   Verify that tab listing starts for this shape-valid account. Record
   both the error and zero calls to the tab, identity and pair adapters when
   the sender URL cannot be parsed. Exercise a malformed HTTPS host with the
-  platform parser. A deterministic parser failure fixture can
+  platform parser, which throws `TypeError` for malformed HTTPS hosts.
+  A deterministic parser failure fixture can
   prove error identity as well as adapter isolation.
 - When the first tab is signed in to a different account and the second matches,
   pair with the second. If all accounts differ, issue no pairing request.

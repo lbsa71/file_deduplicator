@@ -1,5 +1,6 @@
 # Measure application filesystem access
 
+The wrapper starts with empty counters for its supplied filesystem instance.
 The optional scan report counts filesystem port calls and payload bytes.
 The report describes application activity rather than kernel, storage device
 or external decoder activity.
