@@ -1,6 +1,8 @@
 """Characterize content checks without touching live storage."""
 
 import hashlib
+import io
+from contextlib import contextmanager
 import unittest
 
 from photoflow.content import fingerprint, same_bytes, stable
@@ -96,20 +98,22 @@ class ContentTests(unittest.TestCase):
                     before = self.fs.stat(stale)
                     opened = []
 
-                    def replace_file(path):
+                    @contextmanager
+                    def open_snapshot(path):
+                        snapshot = self.fs.data[path]
                         opened.append(path)
-                        self.fs.put(stale, b"changed")
+                        if path == "right.jpg":
+                            self.fs.put(stale, b"changed")
+                        yield io.BytesIO(snapshot)
 
-                    self.fs.on_read = replace_file
+                    self.fs.open_binary = open_snapshot
                     with self.assertRaisesRegex(ChangedError, stale):
                         same_bytes(self.fs, "left.jpg", "right.jpg")
-                    self.assertEqual(opened, ["left.jpg"])
+                    self.assertEqual(opened, ["left.jpg", "right.jpg"])
                     self.assertNotEqual(before, self.fs.stat(stale))
 
-    # @spec SPEC-002#REQ-002 @spec SPEC-002#REQ-003 @adr ADR-002#DEC-001 @adr ADR-002#DEC-002
+    # @spec SPEC-002#REQ-002 @spec SPEC-002#REQ-004 @adr ADR-002#DEC-001 @adr ADR-002#DEC-002
     def test_read_error_propagates_and_closes_open_streams(self):
-        from contextlib import contextmanager
-
         calls = []
         failure = OSError("read failed")
 

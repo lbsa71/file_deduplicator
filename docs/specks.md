@@ -117,3 +117,8 @@ signature and the separate caller-signature check.
 2. Compare the captured initial signature directly with the caller's
    signature. Keep the final stat check against that initial result.
 3. Run the core and web suites and refresh the affected review claims.
+
+Use a fake that opens both media snapshots before changing a path. Test each
+label edit mode with repeated input, then serialize a saved view and parse the
+destination. For the pairing envelope, verify the sender succeeds with valid
+input and reset all call logs before trying invalid input.

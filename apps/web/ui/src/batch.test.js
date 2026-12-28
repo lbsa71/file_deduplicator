@@ -64,6 +64,11 @@ test("opening a saved scope restores its predicates and resets pagination", () =
   assert.equal(route.login, false);
   assert.equal(route.next, null);
   assert.deepEqual(route.scope, { duplicates: true });
+  const destination = parseRoute(routeURL(route));
+  assert.equal(destination.login, false);
+  assert.equal(destination.next, null);
+  assert.equal(destination.photoId, null);
+  assert.equal(destination.offset, 0);
   assert.deepEqual(route.filters, { people: ["Ellen"] });
 });
 
@@ -126,18 +131,16 @@ test("ordinary saved view URLs stay concise", () => {
 // @spec SPEC-003#REQ-001 @adr ADR-003#DEC-001
 test("remove retains its mode and requires at least one label", () => {
   const draft = { action: "labels", field: "albums", mode: "remove" };
-  assert.deepEqual(batchOperation({ ...draft, value: " Trip\r\n" }), {
+  const value = " Trip\r\nBeach\nTrip ";
+  assert.deepEqual(batchOperation({ ...draft, value }), {
     action: "metadata",
-    remove: { albums: ["Trip"] },
+    remove: { albums: ["Trip", "Beach"] },
   });
   assert.throws(() => batchOperation(draft), /Enter at least one label/);
-  assert.deepEqual(
-    batchOperation({ ...draft, mode: "replace", value: "Trip" }),
-    {
-      action: "metadata",
-      set: { albums: ["Trip"] },
-    },
-  );
+  assert.deepEqual(batchOperation({ ...draft, mode: "replace", value }), {
+    action: "metadata",
+    set: { albums: ["Trip", "Beach"] },
+  });
 });
 
 // @spec SPEC-003#REQ-002 @adr ADR-003#DEC-001

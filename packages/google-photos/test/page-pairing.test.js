@@ -128,14 +128,28 @@ test("production pairing accepts a well-formed maximum-length account identifier
   ]);
 });
 
-// @spec SPEC-004#REQ-002 @adr ADR-004#DEC-002
+// @spec SPEC-004#REQ-001 @spec SPEC-004#REQ-002 @spec SPEC-004#REQ-003 @adr ADR-004#DEC-001 @adr ADR-004#DEC-002
 test("an invalid one-time code or account fails before reading tabs", async () => {
   const { ports, inspected, calls } = harness();
+  const sender = { url: "https://localhost/", frameId: 0, tab: { id: 9 } };
   const tabReads = [];
+  const originalTabs = ports.tabs;
   ports.tabs = async () => {
     tabReads.push("tabs");
-    return [];
+    return originalTabs();
   };
+  assert.deepEqual(
+    await pairFromPage(
+      { code: "x".repeat(43), account: "expected" },
+      sender,
+      ports,
+    ),
+    { state: "connecting" },
+  );
+  assert.equal(tabReads.length, 1);
+  assert.deepEqual(inspected, [4, 5]);
+  assert.equal(calls.length, 1);
+  tabReads.length = inspected.length = calls.length = 0;
   for (const message of [
     { code: "x".repeat(42), account: "expected" },
     { code: "x".repeat(44), account: "expected" },
@@ -146,11 +160,7 @@ test("an invalid one-time code or account fails before reading tabs", async () =
     { code: "x".repeat(43), account: "a".repeat(4097) },
   ]) {
     await assert.rejects(
-      pairFromPage(
-        message,
-        { url: "https://localhost/", frameId: 0, tab: { id: 9 } },
-        ports,
-      ),
+      pairFromPage(message, sender, ports),
       (error) => error.diagnostic?.code === "PAIR_CODE",
     );
   }
