@@ -44,6 +44,18 @@ class ContentTests(unittest.TestCase):
             fingerprint(self.fs, "a.jpg", before)
 
     # @spec SPEC-002#REQ-002 @adr ADR-002#DEC-001
+    def test_initial_signature_mismatch_cannot_be_masked_by_another_stat(self):
+        self.fs.put("a.jpg", b"expected")
+        expected = self.fs.stat("a.jpg")
+        self.fs.put("a.jpg", b"current!")
+        current = self.fs.stat("a.jpg")
+        signatures = iter((current, expected, current))
+        self.fs.stat = lambda _: next(signatures)
+
+        with self.assertRaisesRegex(ChangedError, "a[.]jpg"):
+            fingerprint(self.fs, "a.jpg", expected)
+
+    # @spec SPEC-002#REQ-002 @adr ADR-002#DEC-001
     def test_fingerprint_rejects_a_change_after_opening(self):
         self.fs.put("a.jpg", b"old")
         before = self.fs.stat("a.jpg")

@@ -32,10 +32,8 @@
     },
     {
       "path": "apps/README.md",
-      "rules": [
-        "guide"
-      ],
-      "exception": "UNREVIEWED"
+      "rules": [],
+      "exception": null
     },
     {
       "path": "apps/photoflow/README.md",
@@ -44,10 +42,8 @@
     },
     {
       "path": "apps/photoflow/deploy/README.md",
-      "rules": [
-        "guide"
-      ],
-      "exception": "UNREVIEWED"
+      "rules": [],
+      "exception": null
     },
     {
       "path": "apps/photoflow/deploy/photoflow.service",
@@ -67,10 +63,8 @@
     },
     {
       "path": "apps/photoflow/photoflow/README.md",
-      "rules": [
-        "guide"
-      ],
-      "exception": "UNREVIEWED"
+      "rules": [],
+      "exception": null
     },
     {
       "path": "apps/photoflow/photoflow/__init__.py",
@@ -111,10 +105,8 @@
     },
     {
       "path": "apps/photoflow/photoflow/data/README.md",
-      "rules": [
-        "guide"
-      ],
-      "exception": "UNREVIEWED"
+      "rules": [],
+      "exception": null
     },
     {
       "path": "apps/photoflow/photoflow/data/countries.json",
@@ -224,10 +216,8 @@
     },
     {
       "path": "apps/photoflow/scripts/README.md",
-      "rules": [
-        "guide"
-      ],
-      "exception": "UNREVIEWED"
+      "rules": [],
+      "exception": null
     },
     {
       "path": "apps/photoflow/scripts/extract_takeout.py",
@@ -239,10 +229,8 @@
     },
     {
       "path": "apps/photoflow/tests/README.md",
-      "rules": [
-        "guide"
-      ],
-      "exception": "UNREVIEWED"
+      "rules": [],
+      "exception": null
     },
     {
       "path": "apps/photoflow/tests/__init__.py",
@@ -363,10 +351,8 @@
     },
     {
       "path": "apps/web/deploy/README.md",
-      "rules": [
-        "guide"
-      ],
-      "exception": "UNREVIEWED"
+      "rules": [],
+      "exception": null
     },
     {
       "path": "apps/web/deploy/nginx-cloudflared.conf",
@@ -418,10 +404,8 @@
     },
     {
       "path": "apps/web/photoflow_web/README.md",
-      "rules": [
-        "guide"
-      ],
-      "exception": "UNREVIEWED"
+      "rules": [],
+      "exception": null
     },
     {
       "path": "apps/web/photoflow_web/__init__.py",
@@ -725,17 +709,13 @@
     },
     {
       "path": "apps/web/spec/adr/README.md",
-      "rules": [
-        "guide"
-      ],
-      "exception": "UNREVIEWED"
+      "rules": [],
+      "exception": null
     },
     {
       "path": "apps/web/tests/README.md",
-      "rules": [
-        "guide"
-      ],
-      "exception": "UNREVIEWED"
+      "rules": [],
+      "exception": null
     },
     {
       "path": "apps/web/tests/google_worker_fixture.py",
@@ -891,10 +871,8 @@
     },
     {
       "path": "apps/web/ui/README.md",
-      "rules": [
-        "guide"
-      ],
-      "exception": "UNREVIEWED"
+      "rules": [],
+      "exception": null
     },
     {
       "path": "apps/web/ui/browser-smoke.mjs",
@@ -948,10 +926,8 @@
     },
     {
       "path": "apps/web/ui/src/README.md",
-      "rules": [
-        "guide"
-      ],
-      "exception": "UNREVIEWED"
+      "rules": [],
+      "exception": null
     },
     {
       "path": "apps/web/ui/src/batch.js",
@@ -1149,10 +1125,8 @@
     },
     {
       "path": "packages/README.md",
-      "rules": [
-        "guide"
-      ],
-      "exception": "UNREVIEWED"
+      "rules": [],
+      "exception": null
     },
     {
       "path": "packages/google-photos/.gitignore",
@@ -1176,10 +1150,8 @@
     },
     {
       "path": "packages/google-photos/capture-extension/README.md",
-      "rules": [
-        "guide"
-      ],
-      "exception": "UNREVIEWED"
+      "rules": [],
+      "exception": null
     },
     {
       "path": "packages/google-photos/capture-extension/background.js",
@@ -1255,10 +1227,8 @@
     },
     {
       "path": "packages/google-photos/docs/README.md",
-      "rules": [
-        "guide"
-      ],
-      "exception": "UNREVIEWED"
+      "rules": [],
+      "exception": null
     },
     {
       "path": "packages/google-photos/docs/handoffs/2026-10-31-macbook-controller.md",
@@ -1267,10 +1237,8 @@
     },
     {
       "path": "packages/google-photos/docs/handoffs/README.md",
-      "rules": [
-        "guide"
-      ],
-      "exception": "UNREVIEWED"
+      "rules": [],
+      "exception": null
     },
     {
       "path": "packages/google-photos/docs/production-reconciliation-gap.md",
@@ -1354,10 +1322,8 @@
     },
     {
       "path": "packages/google-photos/docs/qualification/README.md",
-      "rules": [
-        "guide"
-      ],
-      "exception": "UNREVIEWED"
+      "rules": [],
+      "exception": null
     },
     {
       "path": "packages/google-photos/docs/qualification/production-sweep-resume.md",
@@ -1376,10 +1342,8 @@
     },
     {
       "path": "packages/google-photos/src/README.md",
-      "rules": [
-        "guide"
-      ],
-      "exception": "UNREVIEWED"
+      "rules": [],
+      "exception": null
     },
     {
       "path": "packages/google-photos/src/browser-journal.js",
@@ -1553,10 +1517,8 @@
     },
     {
       "path": "packages/google-photos/test/README.md",
-      "rules": [
-        "guide"
-      ],
-      "exception": "UNREVIEWED"
+      "rules": [],
+      "exception": null
     },
     {
       "path": "packages/google-photos/test/browser.test.js",
@@ -1608,10 +1570,8 @@
     },
     {
       "path": "packages/google-photos/test/fixtures/README.md",
-      "rules": [
-        "guide"
-      ],
-      "exception": "UNREVIEWED"
+      "rules": [],
+      "exception": null
     },
     {
       "path": "packages/google-photos/test/fixtures/live/README.md",
@@ -1630,10 +1590,8 @@
     },
     {
       "path": "packages/google-photos/test/fixtures/upstream/README.md",
-      "rules": [
-        "guide"
-      ],
-      "exception": "UNREVIEWED"
+      "rules": [],
+      "exception": null
     },
     {
       "path": "packages/google-photos/test/fixtures/upstream/VrseUb.json",
@@ -1810,10 +1768,8 @@
     },
     {
       "path": "packages/google-photos/tools/README.md",
-      "rules": [
-        "guide"
-      ],
-      "exception": "UNREVIEWED"
+      "rules": [],
+      "exception": null
     },
     {
       "path": "packages/google-photos/tools/browser-smoke.mjs",

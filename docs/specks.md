@@ -106,3 +106,14 @@ as well as its supported input cases.
 Review the byte result and the stability veto as separate promises. Verify
 that a parser error preserves its identity. Characterize the computed-key
 collision as an unsupported input handled by the existing server validator.
+
+## Fingerprint regression
+
+The contract review in `2467f78` identified a mismatch between the starting
+signature and the separate caller-signature check.
+
+1. Reproduce the race with a fake stat sequence alternating between two
+   filenames' signatures for the same path.
+2. Compare the captured initial signature directly with the caller's
+   signature. Keep the final stat check against that initial result.
+3. Run the core and web suites and refresh the affected review claims.

@@ -19,8 +19,8 @@ def stable(fs, path, expected):
 def fingerprint(fs, path, expected=None):
     before = fs.stat(path)
     # @spec SPEC-002#REQ-002 @adr ADR-002#DEC-001
-    if expected is not None:
-        stable(fs, path, expected)
+    if expected is not None and before != expected:
+        raise ChangedError(f'file changed during processing: {path}')
     full = hashlib.sha256()
     with fs.open_binary(path) as stream:
         # @spec SPEC-002#REQ-002 @adr ADR-002#DEC-002
