@@ -12,7 +12,7 @@ suite from metadata extraction, which passes image paths to ExifTool.
 [ADR-009#DEC-001]
 
 The provider MUST resolve the configured executable, and use the explicit
-database directory when given even if the implicit dataset is also present. Otherwise find the database under
+database directory when given even if the implicit dataset is also present, and version the bytes from the selected directory. Otherwise find the database under
 `lib/Image/ExifTool` beside the resolved executable. Require `Geolocation.dat`.
 Construct the provider version from `exiftool-offline-v1-max100km:` and the
 lowercase SHA-256 digest of `Geolocation.dat` followed by `Geolocation.pm`

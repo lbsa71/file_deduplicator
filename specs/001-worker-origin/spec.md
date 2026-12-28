@@ -24,7 +24,7 @@ Only uppercase requirement keywords carry the meanings in
 5. A null value errors at the type gate. An HTTP URL or an HTTPS URL with a
    non-root path errors at the parsed-component gate.
 6. Saving a valid address resolves with its normalized origin only after the
-   update succeeds. That return value is the same address the helper stored.
+   update succeeds. The test MUST allow any scheduling before the update. That return value is the same address the helper stored.
 
 ### Functional Requirements
 

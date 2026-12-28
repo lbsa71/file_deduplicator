@@ -25,7 +25,7 @@ response supplies no prepared rows and requires the same individual fallback. A 
 batch or a changed, skipped or missing row triggers an independent file
 read. A corrupt file in a batch MUST NOT disqualify another valid row.
 Skip line-breaking paths in stdin arguments and pass them through the
-ordinary argument vector for an individual read.
+ordinary argument vector for an individual read, returning that file's grouped metadata.
 
 ## Source
 
