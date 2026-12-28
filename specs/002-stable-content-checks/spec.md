@@ -23,6 +23,8 @@ short-read streams are outside this contract.
 
 - Two files that share the first 1,024 bytes and differ later have the same
   sample digest and distinct full digests.
+- A mismatch in the first block requires no reads of the second block. Both
+  final stat checks still run.
 - An empty file yields the digest of empty bytes for both values. A shorter
   file uses all its bytes as its sample.
 - A file that changes while being read cannot establish a stable fingerprint.

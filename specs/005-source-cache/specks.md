@@ -1,7 +1,7 @@
 ---
 specks: 1
 import: ./spec.md
-sha256: 337a4957a2671888b1d79e81de944e143544b5bfb061e56e36dbbbaa21baf890
+sha256: b8950a6c9bb08d07925f208d2f0bf3336f796731907ef185f2e7f2063fd6f7e2
 ---
 # SPEC-005 Reuse validated source JSON
 

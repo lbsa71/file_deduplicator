@@ -13,6 +13,9 @@ the decision to save a cache belong to the ingest caller.
 
 ## Acceptance examples
 
+- On construction the cache performs no shard read. An interleaved sequence
+  of lookups into two shards reads both at most once and leaves an unused
+  third shard unread.
 - A cache for another library does not supply a document. The cache keeps
   an empty in-memory shard and records a warning.
 - A timestamp-identical file with a different inode misses the cache.
