@@ -14,6 +14,7 @@ export async function saveWorkerOrigin(storage, value) {
   const origin = workerOrigin(value);
   // @spec SPEC-001#REQ-003 @adr ADR-001#DEC-002
   await storage.set({ workerOriginPreference: origin });
+  // @spec SPEC-001#REQ-003 @adr ADR-001#DEC-001 @adr ADR-001#DEC-002
   return origin;
 }
 

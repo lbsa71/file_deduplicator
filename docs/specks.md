@@ -96,3 +96,9 @@ For the second correction, demonstrate each fake filesystem signature change
 and record the read call. Cite the endpoint checks and fallback decision where
 they occur. State the form vocabulary and native parser error boundary in the
 review evidence, then rerun the scoped reviews.
+
+The buffered-read boundary follows the filesystem adapter's regular-file
+check and binary mode. The endpoint save returns the value just persisted.
+To close the remaining review findings, cite that return, assert empty
+adapter call logs, and exercise the form serializer's generic branches
+as well as its supported input cases.

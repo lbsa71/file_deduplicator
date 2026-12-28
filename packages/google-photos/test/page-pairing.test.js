@@ -53,8 +53,10 @@ test("untrusted pages, frames and invalid targets never inspect Google or pair",
     { url: "https://localhost/", frameId: 0 },
   ]) {
     const h = harness();
+    const tabReads = [];
     h.ports.tabs = async () => {
-      throw new Error("Must not inspect tabs");
+      tabReads.push(sender.url);
+      return [];
     };
     await assert.rejects(
       pairFromPage(
@@ -64,7 +66,9 @@ test("untrusted pages, frames and invalid targets never inspect Google or pair",
       ),
       (error) => error.diagnostic?.code === "PAIR_ENDPOINT",
     );
-    assert.equal(h.calls.length, 0);
+    assert.deepEqual(tabReads, []);
+    assert.deepEqual(h.inspected, []);
+    assert.deepEqual(h.calls, []);
   }
 });
 // @spec SPEC-004#REQ-003 @adr ADR-004#DEC-002
@@ -120,9 +124,12 @@ test("production pairing accepts a well-formed maximum-length account identifier
 
 // @spec SPEC-004#REQ-002 @adr ADR-004#DEC-002
 test("an invalid one-time code or account fails before reading tabs", async () => {
-  const { ports } = harness();
-  ports.tabs = async () =>
-    assert.fail("Cannot query tabs for an invalid message");
+  const { ports, inspected, calls } = harness();
+  const tabReads = [];
+  ports.tabs = async () => {
+    tabReads.push("tabs");
+    return [];
+  };
   for (const message of [
     { code: "x".repeat(42), account: "expected" },
     { code: "x".repeat(44), account: "expected" },
@@ -141,6 +148,9 @@ test("an invalid one-time code or account fails before reading tabs", async () =
       (error) => error.diagnostic?.code === "PAIR_CODE",
     );
   }
+  assert.deepEqual(tabReads, []);
+  assert.deepEqual(inspected, []);
+  assert.deepEqual(calls, []);
 });
 
 // @spec SPEC-004#REQ-003 @adr ADR-004#DEC-002

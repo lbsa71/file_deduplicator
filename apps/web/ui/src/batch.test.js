@@ -214,3 +214,18 @@ test("saved scopes use the first matching collection and reset other route field
     scope: {},
   });
 });
+
+// @spec SPEC-003#REQ-001 @spec SPEC-003#REQ-002 @adr ADR-003#DEC-001
+test("generic identifiers remain subject to the label presence check before forwarding", () => {
+  const draft = { action: "labels", field: "tags", mode: "custom" };
+  assert.throws(() => batchOperation(draft), /Enter at least one label/);
+  assert.deepEqual(batchOperation({ ...draft, value: "Trip" }), {
+    action: "metadata",
+    custom: { tags: ["Trip"] },
+  });
+  assert.deepEqual(batchOperation({ action: "custom" }), { action: "custom" });
+  assert.deepEqual(batchOperation({ action: "favorite", value: "custom" }), {
+    action: "metadata",
+    set: { favorite: false },
+  });
+});

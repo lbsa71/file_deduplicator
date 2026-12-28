@@ -13,9 +13,12 @@ export function batchOperation(draft) {
           .filter(Boolean),
       ),
     ];
+    // @spec SPEC-003#REQ-001 @adr ADR-003#DEC-001
     if (mode === "reset") return { action: "metadata", reset: [field] };
+    // @spec SPEC-003#REQ-001 @adr ADR-003#DEC-001
     if (!values.length && mode !== "replace")
       throw Error("Enter at least one label.");
+    // @spec SPEC-003#REQ-001 @adr ADR-003#DEC-001
     return {
       action: "metadata",
       [mode === "replace" ? "set" : mode]: { [field]: values },
