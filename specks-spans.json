@@ -9,9 +9,6 @@
   "apps/photoflow/tests/test_filesystem_metrics.py": [
     129
   ],
-  "apps/photoflow/tests/test_metadata_adapter.py": [
-    95
-  ],
   "apps/photoflow/tests/test_move_journal.py": [
     178
   ],
@@ -23,6 +20,7 @@
     270
   ],
   "packages/google-photos/test/page-pairing.test.js": [
-    179
+    179,
+    304
   ]
 }

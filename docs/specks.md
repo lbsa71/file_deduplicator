@@ -285,3 +285,11 @@ and reconstructed decisions. Have a fake atomic-write delegate return an
 opaque value and verify that the metrics wrapper forwards it along with
 the call's arguments. Run each failing case before correcting the adapters.
 Also test the exact pairing order and empty geocoder output on success.
+
+## Keep pairing bound to the identity lookup
+
+The contract review in `8a4efe3` found a mutable tab descriptor could
+change IDs during identity lookup. Reproduce the mismatch and use the
+same captured tab ID for lookup and pairing. Separate the geocoder unit
+file after review raised media extraction concerns outside its span.
+That changes the unit command and requires rebuilding the affected ratings.

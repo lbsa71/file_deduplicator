@@ -33,14 +33,14 @@ export async function pairFromPage(message, sender, { tabs, identity, pair }) {
   )
     throw fail("PAIR_CODE");
   // @spec SPEC-004#REQ-003 @adr ADR-004#DEC-001 @adr ADR-004#DEC-002
-  for (const tab of await tabs()) {
-    const current = await identity(tab.id);
+  for (const { id: tabId } of await tabs()) {
+    const current = await identity(tabId);
     // @spec SPEC-004#REQ-003 @adr ADR-004#DEC-001 @adr ADR-004#DEC-002
     if (current?.account === account)
       return pair({
         origin: workerOrigin(url.origin),
         code,
-        tabId: tab.id,
+        tabId,
       });
   }
   // @spec SPEC-004#REQ-003 @adr ADR-004#DEC-002

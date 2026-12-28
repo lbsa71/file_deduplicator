@@ -303,6 +303,25 @@ test("pairing uses the account and code that passed validation", async () => {
 });
 
 // @spec SPEC-004#REQ-002 @spec SPEC-004#REQ-003 @adr ADR-004#DEC-001 @adr ADR-004#DEC-002
+test("the outgoing tab ID is the same one used for identity lookup", async () => {
+  const candidate = { id: 4 };
+  const code = "x".repeat(43);
+  const { ports, calls } = harness();
+  ports.tabs = async () => [candidate];
+  ports.identity = async (id) => {
+    assert.equal(id, 4);
+    candidate.id = 5;
+    return { account: "expected" };
+  };
+  await pairFromPage(
+    { account: "expected", code },
+    { url: "https://localhost:8099/photos", frameId: 0, tab: { id: 9 } },
+    ports,
+  );
+  assert.deepEqual(calls, [{ origin: "https://localhost:8099", code, tabId: 4 }]);
+});
+
+// @spec SPEC-004#REQ-002 @spec SPEC-004#REQ-003 @adr ADR-004#DEC-001 @adr ADR-004#DEC-002
 test("account text passes through the shape gate and must match exactly", async () => {
   const account = " ";
   const code = "x".repeat(43);
