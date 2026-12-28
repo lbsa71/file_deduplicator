@@ -19,6 +19,11 @@ the calling library's existing writer coordination.
 - A clean replay after a crash finishes the same record and retains one
   move event, as verified by counting the events in the published history.
   Running recovery again finds no completed intent to replay.
+- A valid source-only intent uses a no-overwrite move and verifies the
+  destination. If the bytes change during the move, keep the intent and
+  leave the old sidecar intact.
+- Same inode numbers on different devices do not establish a shared file.
+- Two independent valid intents both complete, and recovery returns two.
 
 An existing intent file must survive a journal-name collision. If replay encounters a conflicting first intent, a later valid intent remains pending. Exercise failures before publishing the sidecar, removing the old sidecar and removing the journal.
 

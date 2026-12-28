@@ -33,7 +33,9 @@ the supported actions and modes.
   The operation builder raises for a missing destination instead of returning
   a move payload.
 - A saved view for a folder, Trash and favourite photos opens on Trash, retains
-  the two remaining scope constraints and starts on the first page. Query
+  the two remaining scope constraints and starts on the first page. A saved
+  view with no filters opens with an empty filter set, even from a page that
+  currently has filters. Query
   filter values remain identical when that saved view or a photo link is parsed.
 
 Opening a saved view resets transient navigation. It keeps both the explicit filter values and the ordinary collection scope, including a favourite filter that conflicts with the favourite collection.

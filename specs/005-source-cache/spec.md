@@ -21,7 +21,9 @@ the decision to save a cache belong to the ingest caller.
   an empty in-memory shard and records a warning.
 - A timestamp-identical file with a different inode misses the cache.
 - A checksum mismatch is a miss even for an otherwise valid document. The
-  caller can reread the source.
+  caller can reread the source. When the document and its checksum are
+  both updated consistently and the signature still matches, the cache
+  returns the updated document, including fields it does not interpret.
 - Updating one path leaves other shard files and the original source bytes alone.
 
 The two hex digits are derived independently for each UTF-8 path. Existing shard read errors warn once per cache instance. The stored key is the checksum over the source digest and object.

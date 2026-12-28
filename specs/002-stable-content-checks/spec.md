@@ -39,7 +39,10 @@ short-read streams are outside this contract.
 - A stream read failure reaches the caller instead of producing a digest or
   a comparison. The filesystem context closes any open stream.
 
-Construct the in-memory filesystem independently of the verification functions. Establish the right-hand stream before replacing either path so both readers can report equal data while the path signatures change.
+Use independent in-memory streams to model both kinds of race. Replacing a
+path after both streams open can leave equal bytes in the original streams.
+Replacing a path between opens can yield unequal bytes or equal bytes. The
+stat signature decides whether either outcome may be returned.
 
 ## Source
 
