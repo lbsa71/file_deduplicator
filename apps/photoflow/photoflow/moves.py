@@ -44,7 +44,10 @@ class MoveJournal:
     # @spec SPEC-006#REQ-002 @spec SPEC-006#REQ-003 @adr ADR-006#DEC-001 @adr ADR-006#DEC-002 @adr ADR-006#DEC-003
     def finish(self, journal_path, intent):
         # @spec SPEC-006#REQ-002 @adr ADR-006#DEC-001
-        if intent.get('schema_version') != 1 or intent.get('library_id') != self.library_id:
+        if (not isinstance(intent, dict)
+                or type(intent.get('schema_version')) is not int
+                or intent['schema_version'] != 1
+                or intent.get('library_id') != self.library_id):
             raise ValueError(f'invalid journal: {journal_path}')
         record = Record.parse(encoded(intent['record']), self.library_id)
         source = relative_path(intent['source'], media=True)
@@ -69,6 +72,7 @@ class MoveJournal:
                 self.fs.remove(source)
         # @spec SPEC-006#REQ-002 @adr ADR-006#DEC-002
         else:
+            # @spec SPEC-006#REQ-002 @adr ADR-006#DEC-002
             if not self.fs.exists(source):
                 raise ValueError(f'both media paths missing for {journal_path}')
             self._verify(source, record.sha)
@@ -87,6 +91,7 @@ class MoveJournal:
     def recover(self):
         recovered = 0
         for path in self.fs.list_files(PENDING):
+            # @spec SPEC-006#REQ-003 @adr ADR-006#DEC-003
             if path.endswith('.json'):
                 self.finish(path, json.loads(self.fs.read_bytes(path)))
                 recovered += 1

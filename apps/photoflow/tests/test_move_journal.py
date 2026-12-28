@@ -131,7 +131,8 @@ class MoveJournalTests(unittest.TestCase):
         journal = self.interrupt()
         intent = json.loads(self.fs.data[journal])
         for patch_fields in (
-            {"schema_version": 2}, {"library_id": "foreign"},
+            {"schema_version": 2}, {"schema_version": True},
+            {"schema_version": 1.0}, {"library_id": "foreign"},
             {"record": {**intent["record"], "library_id": "foreign"}},
             {"target": "undated/wrong.jpg"}, {"source": "../outside.jpg"},
             {"old_sidecar": self.source}, {"sha256": "0" * 64},

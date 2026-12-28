@@ -98,6 +98,8 @@ test("every saved scope combination survives navigation and photo links", () => 
           const route = routeFromScope(scope);
           const view = parseRoute(routeURL(route));
           const photo = parseRoute(routeURL({ ...route, photoId: "photo-1" }));
+          assert.equal(view.query, scope.q);
+          assert.equal(photo.query, scope.q);
           assert.deepEqual(view.filters, scope.filters);
           assert.deepEqual(photo.filters, scope.filters);
           assert.deepEqual(
@@ -284,4 +286,20 @@ test("opening an unfiltered saved view replaces filters from the current route",
   assert.equal(event.defaultPrevented, true);
   assert.deepEqual(active.filters, {});
   assert.equal(active.offset, 0);
+});
+
+// @spec SPEC-003#REQ-001 @spec SPEC-003#REQ-002 @adr ADR-003#DEC-001
+test("blank add, remove, and move inputs from the form are rejected", () => {
+  for (const field of ["tags", "people", "albums"]) {
+    for (const mode of ["add", "remove"]) {
+      assert.throws(
+        () => batchOperation({ action: "labels", field, mode, value: "" }),
+        /Enter at least one label/,
+      );
+    }
+  }
+  assert.throws(
+    () => batchOperation({ action: "move", value: "" }),
+    /Choose a destination/,
+  );
 });

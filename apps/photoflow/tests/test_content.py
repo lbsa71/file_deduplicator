@@ -4,6 +4,7 @@ import hashlib
 import io
 from contextlib import contextmanager
 import unittest
+from unittest.mock import patch
 
 from photoflow.content import fingerprint, same_bytes, stable
 from photoflow.ports import ChangedError
@@ -206,7 +207,33 @@ class ContentTests(unittest.TestCase):
                 self.fs.put("left.jpg", b"match")
                 self.fs.put("right.jpg", b"match")
                 observed = self.fs.stat(stale)
-                self.fs.on_read = lambda path: self.fs.put(stale, b"other")
-                with self.assertRaisesRegex(ChangedError, stale):
-                    same_bytes(self.fs, "left.jpg", "right.jpg")
+                opened = []
+                checked = []
+                original_stat = self.fs.stat
+
+                def observe_stat(path):
+                    checked.append(path)
+                    return original_stat(path)
+
+                @contextmanager
+                def open_stream(path):
+                    if path == "right.jpg":
+                        self.assertEqual(opened, ["left.jpg", "replacement"])
+                    with io.BytesIO(self.fs.data[path]) as stream:
+                        opened.append(path)
+                        if path == "left.jpg":
+                            self.fs.put(stale, b"other")
+                            opened.append("replacement")
+                        yield stream
+
+                with patch.object(self.fs, "open_binary", open_stream), patch.object(
+                    self.fs, "stat", observe_stat
+                ):
+                    with self.assertRaisesRegex(ChangedError, stale):
+                        same_bytes(self.fs, "left.jpg", "right.jpg")
+                self.assertEqual(opened, ["left.jpg", "replacement", "right.jpg"])
+                expected_checks = ["left.jpg", "right.jpg", "left.jpg"]
+                if stale == "right.jpg":
+                    expected_checks.append("right.jpg")
+                self.assertEqual(checked, expected_checks)
                 self.assertNotEqual(self.fs.stat(stale), observed)

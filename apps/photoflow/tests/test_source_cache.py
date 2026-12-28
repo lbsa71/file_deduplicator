@@ -157,6 +157,24 @@ class SourceCacheTests(unittest.TestCase):
             self.assertEqual(set(body["entries"]), names_in_file)
             self.assertEqual(body["schema_version"], 1)
 
+    # @spec SPEC-005#REQ-001 @spec SPEC-005#REQ-002 @spec SPEC-005#REQ-003 @adr ADR-005#DEC-001 @adr ADR-005#DEC-002 @adr ADR-005#DEC-003
+    def test_paths_with_same_shard_keep_independent_entries_and_lookups(self):
+        shard = self.shard(self.source)
+        collision = next(
+            name for i in range(1024)
+            if self.shard(name := f"inbox/other-{i}.json") == shard
+        )
+        other_value = {"sha256": "b" * 64, "document": {"other": True}}
+        self.cache.put(self.source, self.signature, self.value)
+        self.cache.put(collision, self.signature, other_value)
+        self.cache.save()
+        self.assertEqual(self.fs.list_files(".photoflow/source-cache"), (shard,))
+        stored = json.loads(self.fs.data[shard])["entries"]
+        self.assertEqual(set(stored), {self.source, collision})
+        fresh = SourceCache(self.fs, "test-library", self.summary)
+        self.assertEqual(fresh.get(self.source, self.signature), self.value)
+        self.assertEqual(fresh.get(collision, self.signature), other_value)
+
     # @spec SPEC-005#REQ-001 @adr ADR-005#DEC-001
     def test_unreadable_shard_warns_once_and_is_not_tried_again(self):
         filename = self.shard(self.source)
