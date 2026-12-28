@@ -181,7 +181,7 @@ class MoveJournalTests(unittest.TestCase):
         intent = self.fs.data[journal]
         other_source = "inbox/b.jpg"
         other_target = "undated/b.jpg"
-        other_record = Record.create(self.foreign_id, self.library, other_target)
+        other_record = Record.create("00000000-0000-0000-0000-000000000003", self.library, other_target)
         other_record.file["sha256"] = self.record.sha
         other_journal = PENDING + "/f-later.json"
         self.fs.put(other_source, b"photo")
@@ -208,6 +208,10 @@ class MoveJournalTests(unittest.TestCase):
                     self.fs.remove(path)
                 else:
                     self.fs.put(path, prior)
+        self.assertEqual(self.journal.recover(), 2)
+        self.assertEqual(self.fs.data[self.target], b"photo")
+        self.assertEqual(self.fs.data[other_target], b"photo")
+        self.assertEqual(self.fs.list_files(PENDING), ())
 
     # @spec SPEC-006#REQ-003 @adr ADR-006#DEC-003
     def test_publish_and_cleanup_can_each_be_replayed(self):

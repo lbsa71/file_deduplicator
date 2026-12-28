@@ -137,6 +137,13 @@ class SourceCacheTests(unittest.TestCase):
         saved = json.loads(self.fs.data[paths[1]])
         self.assertEqual(saved["library_id"], "test-library")
         self.assertEqual(saved["schema_version"], 1)
+        saved_name = next(name for name in names if self.shard(name) == paths[1])
+        self.assertEqual(saved["entries"], {
+            saved_name: {
+                "signature": self.signature.to_dict(), **self.value,
+                "key": input_key([self.value["sha256"], self.value["document"]]),
+            },
+        })
         self.assertEqual(self.fs.data[original_shard], original_payload)
         self.assertEqual(self.fs.data[self.source], self.original)
 

@@ -145,3 +145,29 @@ class LocalDecisionTests(unittest.TestCase):
             {},
         )
         self.assertFalse(self.fs.exists(decision_path(self.digest)))
+
+    # @spec SPEC-007#REQ-001 @adr ADR-007#DEC-001
+    def test_otherwise_valid_decision_rejects_an_offset_free_timestamp(self):
+        path = decision_path(self.digest)
+        self.fs.put(path, encoded({"trashed": {"at": "2025-01-03T00:00:00Z", "value": True}}))
+        self.assertIs(read_decisions(self.fs, self.digest)["trashed"]["value"], True)
+        self.fs.put(path, encoded({"trashed": {"at": "2025-01-03T00:00:00", "value": True}}))
+        with self.assertRaisesRegex(ValueError, "invalid photo decision"):
+            read_decisions(self.fs, self.digest)
+
+    # @spec SPEC-007#REQ-003 @adr ADR-007#DEC-002 @adr ADR-007#DEC-003
+    def test_legacy_trash_without_digest_or_media_cannot_create_a_decision(self):
+        record = self.record(1, [("trashed", "2025-01-05T00:00:00Z", {})])
+        record.file.pop("sha256")
+        record.data["lifecycle"] = "trashed"
+        manifest = trash_manifest(record)
+        self.fs.put(manifest["sidecar"], record.to_bytes())
+        before = dict(self.fs.data)
+
+        def missing_stat(_):
+            raise FileNotFoundError(manifest["media"])
+
+        self.fs.stat = missing_stat
+        with self.assertRaises(FileNotFoundError):
+            library_decisions(self.fs, self.library, [], dry_run=False)
+        self.assertEqual(self.fs.data, before)

@@ -258,3 +258,20 @@ test("one UTF-16 unit and exactly 4096 UTF-16 units both reach account matching"
     assert.equal(calls[0].tabId, 4);
   }
 });
+
+// @spec SPEC-004#REQ-001 @adr ADR-004#DEC-001
+test("platform URL parser rejects a malformed HTTPS host before adapter calls", async () => {
+  const calls = [];
+  const neverCalled = async () => {
+    calls.push("unexpected adapter call");
+  };
+  await assert.rejects(
+    pairFromPage(
+      { code: "x".repeat(43), account: "expected" },
+      { url: "https://[::GG]/", frameId: 0, tab: { id: 9 } },
+      { tabs: neverCalled, identity: neverCalled, pair: neverCalled },
+    ),
+    TypeError,
+  );
+  assert.deepEqual(calls, []);
+});

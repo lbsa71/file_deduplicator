@@ -1,12 +1,13 @@
 {
   "apps/photoflow/tests/test_content.py": [
-    121
+    121,
+    263
   ],
   "apps/photoflow/tests/test_move_journal.py": [
     177
   ],
   "apps/photoflow/tests/test_source_cache.py": [
-    177
+    184
   ],
   "apps/web/ui/src/batch.test.js": [
     134,

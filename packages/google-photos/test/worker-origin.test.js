@@ -8,13 +8,20 @@ import {
 } from "../src/worker-origin.js";
 
 // @spec SPEC-001#REQ-001 @spec SPEC-001#REQ-002 @spec SPEC-001#REQ-003 @adr ADR-001#DEC-001 @adr ADR-001#DEC-002
-test("the endpoint preference survives failed pairing and does not change paired credentials", async () => {
+test("the endpoint preference touches only its storage key and preserves paired credentials", async () => {
   const data = {
     googleWorker: { origin: DEFAULT_WORKER_ORIGIN, token: "private" },
   };
+  const calls = [];
   const storage = {
-    get: async (key) => ({ [key]: data[key] }),
-    set: async (value) => Object.assign(data, value),
+    get: async (key) => {
+      calls.push(["get", key]);
+      return { [key]: data[key] };
+    },
+    set: async (value) => {
+      calls.push(["set", value]);
+      Object.assign(data, value);
+    },
   };
   assert.equal(
     await readWorkerOrigin(storage, DEFAULT_WORKER_ORIGIN),
@@ -24,8 +31,6 @@ test("the endpoint preference survives failed pairing and does not change paired
     await saveWorkerOrigin(storage, "https://localhost:8099/"),
     "https://localhost:8099",
   );
-  const attemptPairing = () => Promise.reject(new Error("Pairing failed"));
-  await assert.rejects(attemptPairing(), /Pairing failed/);
   assert.equal(
     await readWorkerOrigin(storage, data.googleWorker.origin),
     "https://localhost:8099",
@@ -36,6 +41,12 @@ test("the endpoint preference survives failed pairing and does not change paired
   });
   await assert.rejects(saveWorkerOrigin(storage, "http://localhost:8099"));
   assert.equal(await readWorkerOrigin(storage), "https://localhost:8099");
+  assert.deepEqual(calls, [
+    ["get", "workerOriginPreference"],
+    ["set", { workerOriginPreference: "https://localhost:8099" }],
+    ["get", "workerOriginPreference"],
+    ["get", "workerOriginPreference"],
+  ]);
 });
 
 // @spec SPEC-001#REQ-001 @adr ADR-001#DEC-001

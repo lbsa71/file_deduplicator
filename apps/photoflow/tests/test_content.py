@@ -260,3 +260,67 @@ class ContentTests(unittest.TestCase):
                     with self.assertRaisesRegex(ChangedError, stale):
                         same_bytes(self.fs, "left.jpg", "right.jpg")
                 self.assertNotEqual(self.fs.stat(stale), before)
+
+    # @spec SPEC-002#REQ-001 @adr ADR-002#DEC-001
+    def test_stability_compares_each_field_of_the_signature(self):
+        from dataclasses import replace
+
+        self.fs.put("a.jpg", b"photo")
+        expected = self.fs.stat("a.jpg")
+        for field in ("size", "mtime_ns", "ctime_ns", "device", "inode"):
+            with self.subTest(field=field):
+                self.fs.signatures["a.jpg"] = replace(
+                    expected, **{field: getattr(expected, field) + 1}
+                )
+                with self.assertRaises(ChangedError):
+                    stable(self.fs, "a.jpg", expected)
+
+    # @spec SPEC-002#REQ-002 @adr ADR-002#DEC-001 @adr ADR-002#DEC-002
+    def test_initially_matching_fingerprint_uses_bounded_reads_and_rechecks_after_close(self):
+        data = b"x" * (1024 + 2 * 1024**2)
+        self.fs.put("a.jpg", data)
+        first = self.fs.stat("a.jpg")
+        calls = []
+
+        class Reader(io.BytesIO):
+            def read(self, size):
+                calls.append(size)
+                return super().read(size)
+
+        @contextmanager
+        def changing_stream(path):
+            with Reader(data) as stream:
+                yield stream
+            calls.append("closed")
+            self.fs.put(path, data)
+
+        with patch.object(self.fs, "open_binary", changing_stream):
+            with self.assertRaises(ChangedError):
+                fingerprint(self.fs, "a.jpg", first)
+        self.assertEqual(calls, [1024, 1024**2, 1024**2, 1024**2, "closed"])
+
+    # @spec SPEC-002#REQ-004 @adr ADR-002#DEC-001
+    def test_right_open_error_closes_the_left_stream(self):
+        failure = OSError("right open failed")
+        calls = []
+        self.fs.put("left.jpg", b"left")
+        self.fs.put("right.jpg", b"right")
+
+        @contextmanager
+        def open_stream(path):
+            calls.append(("open", path))
+            if path == "right.jpg":
+                raise failure
+            try:
+                with io.BytesIO(self.fs.data[path]) as stream:
+                    yield stream
+            finally:
+                calls.append(("close", path))
+
+        with patch.object(self.fs, "open_binary", open_stream):
+            with self.assertRaises(OSError) as caught:
+                same_bytes(self.fs, "left.jpg", "right.jpg")
+        self.assertIs(caught.exception, failure)
+        self.assertEqual(calls, [
+            ("open", "left.jpg"), ("open", "right.jpg"), ("close", "left.jpg"),
+        ])

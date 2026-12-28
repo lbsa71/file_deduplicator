@@ -212,3 +212,8 @@ was ignored when the intent named another old sidecar. The discovery owner
 can supply an associated old sidecar from another directory. Check both
 relationships and preserve the existing orphan-relink workflow. A failing
 replay keeps the intent and every media and sidecar file.
+
+Verify the preference with a storage call log, and keep pairing checks in
+their own helper suite. Confirm both journal fixtures can complete after
+the first conflict is removed. Add explicit open-failure, checksum, missing
+Trash media and malformed sender examples identified by the reviews.

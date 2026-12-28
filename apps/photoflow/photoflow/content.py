@@ -37,6 +37,7 @@ def fingerprint(fs, path, expected=None):
 
 # @spec SPEC-002#REQ-003 @spec SPEC-002#REQ-004 @adr ADR-002#DEC-001 @adr ADR-002#DEC-002
 def same_bytes(fs, left, right):
+    # @spec SPEC-002#REQ-004 @adr ADR-002#DEC-001
     before_left, before_right = fs.stat(left), fs.stat(right)
     with fs.open_binary(left) as a, fs.open_binary(right) as b:
         # @spec SPEC-002#REQ-003 @adr ADR-002#DEC-002
