@@ -20,7 +20,8 @@ error. Require a JSON array containing exactly one object for an individual read
 [ADR-010#DEC-002]
 
 A batch MUST associate rows with their exact input file and reuse each
-prepared row at most once while the signature remains stable. Batch exit codes 0 and 1 can contain individually valid rows. A failed
+prepared row at most once while the signature remains stable. Batch exit codes 0 and 1 can contain individually valid rows. A non-array
+response supplies no prepared rows and requires the same individual fallback. A failed
 batch or a changed, skipped or missing row triggers an independent file
 read. A corrupt file in a batch MUST NOT disqualify another valid row.
 Skip line-breaking paths in stdin arguments and pass them through the
