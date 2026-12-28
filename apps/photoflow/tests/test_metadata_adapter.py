@@ -18,6 +18,16 @@ class FakePaths:
 
 
 class ExifToolTests(unittest.TestCase):
+    # @spec SPEC-010#REQ-001 @adr ADR-010#DEC-001
+    @patch('photoflow.adapters.subprocess.run')
+    def test_individual_exit_zero_with_row_error_still_fails(self, run):
+        run.side_effect = [subprocess.CompletedProcess([], 0, '13.0\n'),
+            subprocess.CompletedProcess([], 0, '[{"ExifTool:Error":"corrupt file"}]')]
+        reader = ExifToolReader(FakePaths())
+        with self.assertRaisesRegex(ValueError, 'corrupt file'):
+            reader.read('a.jpg')
+        self.assertEqual(run.call_count, 2)
+
     # @spec SPEC-010#REQ-001 @spec SPEC-010#REQ-002 @adr ADR-010#DEC-001 @adr ADR-010#DEC-002
     @patch('photoflow.adapters.subprocess.run')
     def test_unrequested_batch_row_is_ignored_and_individual_row_error_surfaces(self, run):

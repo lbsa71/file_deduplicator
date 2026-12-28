@@ -229,14 +229,6 @@ test("an invalid one-time code or account fails before reading tabs", async () =
     Object.assign(new Date(0), { code: "x".repeat(43), account: "expected" }),
     arrayEnvelope,
     "invalid",
-    { code: "x".repeat(42), account: "expected" },
-    { code: "x".repeat(44), account: "expected" },
-    { code: "x".repeat(42) + "+", account: "expected" },
-    { code: 123, account: "expected" },
-    { code: "x".repeat(43), account: "" },
-    { code: "x".repeat(43), account: 123 },
-    { code: "x".repeat(43), account: "a".repeat(4097) },
-    { code: "x".repeat(43), account: "😀".repeat(2048) + "a" },
   ]) {
     await assert.rejects(pairFromPage(message, sender, ports), {
       message: "Page pairing stopped",
@@ -249,24 +241,39 @@ test("an invalid one-time code or account fails before reading tabs", async () =
 });
 
 // @spec SPEC-004#REQ-002 @spec SPEC-004#REQ-003 @adr ADR-004#DEC-002
-test("an invalid account with a valid code and sender makes no adapter calls", async () => {
-  const { ports, calls, inspected } = harness();
-  let tabsRead = 0;
-  ports.tabs = async () => {
-    tabsRead++;
-    return [{ id: 5 }];
-  };
-  await assert.rejects(
-    pairFromPage(
-      { code: "a".repeat(43), account: "" },
-      { url: "https://localhost:8099/photos", frameId: 0, tab: { id: 9 } },
-      ports,
-    ),
-    { diagnostic: { code: "PAIR_CODE" }, message: "Page pairing stopped" },
-  );
-  assert.equal(tabsRead, 0);
-  assert.deepEqual(inspected, []);
-  assert.deepEqual(calls, []);
+test("each invalid field fails with valid sender metadata and other field", async (t) => {
+  const valid = { code: "a".repeat(43), account: "expected" };
+  const invalidFields = [
+    ["code", "too short", "a".repeat(42)],
+    ["code", "too long", "a".repeat(44)],
+    ["code", "invalid alphabet", "a".repeat(42) + "+"],
+    ["code", "not a string", 42],
+    ["account", "empty", ""],
+    ["account", "not a string", 42],
+    ["account", "too many ASCII units", "a".repeat(4097)],
+    ["account", "too many UTF-16 units", "😀".repeat(2048) + "a"],
+  ];
+  for (const [field, shape, value] of invalidFields) {
+    await t.test(`${field} ${shape}`, async () => {
+      const { ports, calls, inspected } = harness();
+      let tabsRead = 0;
+      ports.tabs = async () => {
+        tabsRead++;
+        return [{ id: 5 }];
+      };
+      await assert.rejects(
+        pairFromPage(
+          { ...valid, [field]: value },
+          { url: "https://localhost:8099/photos", frameId: 0, tab: { id: 9 } },
+          ports,
+        ),
+        { diagnostic: { code: "PAIR_CODE" }, message: "Page pairing stopped" },
+      );
+      assert.equal(tabsRead, 0);
+      assert.deepEqual(inspected, []);
+      assert.deepEqual(calls, []);
+    });
+  }
 });
 
 // @spec SPEC-004#REQ-003 @adr ADR-004#DEC-002

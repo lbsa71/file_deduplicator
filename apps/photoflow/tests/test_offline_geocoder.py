@@ -15,6 +15,7 @@ class OfflineGeocoderTests(unittest.TestCase):
         self.payloads = {"Geolocation.dat": b"data", "Geolocation.pm": b"module"}
         self.geocoder = geocoder
         self.exe = "/mock/bin/exiftool"
+        self.dataset_reads = []
 
         class FakePath(PurePosixPath):
             def resolve(path):
@@ -24,6 +25,7 @@ class OfflineGeocoderTests(unittest.TestCase):
                 return path.name in self.payloads
 
             def read_bytes(path):
+                self.dataset_reads.append(str(path))
                 return self.payloads[path.name]
 
         self.enterContext(patch.object(geocoder, "Path", FakePath))
@@ -38,6 +40,10 @@ class OfflineGeocoderTests(unittest.TestCase):
         self.assertEqual(str(provider.database), "/mock/bin/lib/Image/ExifTool")
         prefix = "exiftool-offline-v1-max100km:"
         self.assertEqual(provider.version, prefix + sha256(b"datamodule").hexdigest())
+        self.dataset_reads.clear()
+        explicit = self.geocoder.ExifToolGeocoder(database="/mock/geo")
+        self.assertEqual(explicit.version, provider.version)
+        self.assertEqual(self.dataset_reads, ["/mock/geo/Geolocation.dat", "/mock/geo/Geolocation.pm"])
         for name in ("Geolocation.dat", "Geolocation.pm"):
             original = self.payloads[name]
             self.payloads[name] = b"replacement"
@@ -128,6 +134,9 @@ class OfflineGeocoderTests(unittest.TestCase):
                 self.run_tool.return_value = subprocess.CompletedProcess([], status, output, "error")
                 with self.assertRaisesRegex(ValueError, message):
                     provider.lookup_many(locations)
-        self.run_tool.side_effect = subprocess.TimeoutExpired([self.exe], 120)
-        with self.assertRaisesRegex(ValueError, "process failed"):
-            provider.lookup_many(locations)
+        for fault in (subprocess.TimeoutExpired([self.exe], 120),
+                      subprocess.CalledProcessError(2, [self.exe])):
+            self.run_tool.side_effect = fault
+            with self.assertRaisesRegex(ValueError, "process failed") as caught:
+                provider.lookup_many(locations)
+            self.assertIs(caught.exception.__cause__, fault)

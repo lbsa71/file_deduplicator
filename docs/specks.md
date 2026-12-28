@@ -321,3 +321,7 @@ Reproduce the contract counterexample with a populated Date object. Validate
 the envelope before reading its fields or contacting the browser adapters.
 Check that a plain null-prototype envelope still reaches pairing. Also
 verify late geocoder failure and exact ExifTool input-to-row matching.
+
+Test each invalid account and code independently. Observe which dataset
+files the geocoder reads and distinguish an individual row error from a
+subprocess error. The latest review packets remain in the ratings ledger.
