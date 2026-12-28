@@ -14,3 +14,4 @@ Earlier [web decisions](../apps/web/spec/README.md) remain in their original dir
 - [Replay one intended move and sidecar publication](ADR-006.md)
 - [Keep dated local photo decisions outside the catalog](ADR-007.md)
 - [Instrument the filesystem port](ADR-008.md)
+- [Adapt ExifTool's offline geolocation output](ADR-009.md)

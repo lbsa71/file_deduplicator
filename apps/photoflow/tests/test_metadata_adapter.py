@@ -127,6 +127,11 @@ class OfflineGeocoderTests(unittest.TestCase):
         self.assertEqual(str(provider.database), "/mock/bin/lib/Image/ExifTool")
         prefix = "exiftool-offline-v1-max100km:"
         self.assertEqual(provider.version, prefix + sha256(b"datamodule").hexdigest())
+        for name in ("Geolocation.dat", "Geolocation.pm"):
+            original = self.payloads[name]
+            self.payloads[name] = b"replacement"
+            self.assertNotEqual(self.geocoder.ExifToolGeocoder().version, provider.version)
+            self.payloads[name] = original
         del self.payloads["Geolocation.pm"]
         self.search.return_value = None
         provider = self.geocoder.ExifToolGeocoder("explicit", "/mock/geo")
@@ -172,6 +177,9 @@ class OfflineGeocoderTests(unittest.TestCase):
             (0, "{", "Expecting"),
             (0, "{}", "Unexpected geolocation output"),
             (0, "[]", "Unexpected geolocation output"),
+            (0, "[null]", "Unexpected geolocation output"),
+            (0, "[42]", "Unexpected geolocation output"),
+            (0, "[[\"GeolocationCity\"]]", "Unexpected geolocation output"),
             (1, "", "result count"),
             (0, "[{}] [{}]", "result count"),
         )

@@ -156,6 +156,11 @@ class FilesystemMetricsTests(unittest.TestCase):
                     call.assert_called_once_with(*args)
                     self.assertIs(caught.exception, failure)
                 self.assertEqual(self.meter.stats()["operations"][method], 1)
+        # @spec SPEC-008#REQ-002 @adr ADR-008#DEC-002
+        self.assertEqual(self.meter.stats()["files"]["media"], {
+            "stat_calls": 1,
+            "exists_calls": 1,
+        })
 
     # @spec SPEC-008#REQ-001 @adr ADR-008#DEC-001
     def test_inventory_uses_only_one_underlying_inventory_call(self):

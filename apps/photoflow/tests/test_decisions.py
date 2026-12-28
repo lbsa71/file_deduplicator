@@ -164,6 +164,24 @@ class LocalDecisionTests(unittest.TestCase):
         }})
 
     # @spec SPEC-007#REQ-003 @adr ADR-007#DEC-003
+    def test_exact_timestamp_tie_uses_first_occurrence_after_excluding_prior_era(self):
+        at = "2025-01-02T00:00:00Z"
+        trashed = self.record(1, [("trashed", at, {})])
+        restored = self.record(2, [("restored", at, {})])
+        older_era = self.record(3, [
+            ("trashed", "2025-01-03T00:00:00Z", {}),
+            ("content_changed", "2025-01-04T00:00:00Z", {}),
+        ])
+        for first, second, expected in ((trashed, restored, True), (restored, trashed, False)):
+            with self.subTest(first=first.id):
+                result = library_decisions(self.fs, self.library,
+                                           [self.item(record) for record in (first, second, older_era)],
+                                           dry_run=True)
+                self.assertEqual(result[self.digest]["trashed"], {
+                    "at": at, "value": expected, "record_id": first.id,
+                })
+
+    # @spec SPEC-007#REQ-003 @adr ADR-007#DEC-003
     def test_historical_event_before_content_change_does_not_apply(self):
         record = self.record(1, [
             ("trashed", "2025-01-01T00:00:00Z", {}),

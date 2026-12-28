@@ -268,3 +268,10 @@ metadata-adapter suite to preserve the configured unit command.
 For the other review findings, verify the production wrong-port URL with a
 named case, the whole persisted shard envelope, extra stored decision
 fields, a single occurrence's Restore precedence and overlapping file roles.
+
+## Reject an invalid offline observation
+
+Pass a singleton array containing a scalar, array or null through the fake
+ExifTool subprocess. Prove these shapes cannot complete a lookup. Check
+member type before mapping its fields, then rerun the adapter suite.
+Also change each dataset file independently and compare provider versions.

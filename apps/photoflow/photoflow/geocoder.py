@@ -66,7 +66,8 @@ class ExifToolGeocoder:
         while text.strip():
             text = text.lstrip()
             value, end = decoder.raw_decode(text)
-            if not isinstance(value, list) or len(value) != 1:
+            # @spec SPEC-009#REQ-003 @adr ADR-009#DEC-002
+            if not isinstance(value, list) or len(value) != 1 or not isinstance(value[0], dict):
                 raise ValueError("Unexpected geolocation output")
             raw = value[0]
             fields = {

@@ -141,6 +141,9 @@ class SourceCacheTests(unittest.TestCase):
         self.assertEqual(saved["library_id"], "test-library")
         self.assertEqual(saved["schema_version"], 1)
         saved_name = next(name for name in names if self.shard(name) == paths[1])
+        # @spec SPEC-005#REQ-003 @adr ADR-005#DEC-003
+        persisted_checksum = saved["entries"][saved_name]["key"]
+        self.assertEqual(persisted_checksum, input_key([self.value["sha256"], self.value["document"]]))
         self.assertEqual(saved["entries"], {
             saved_name: {
                 "signature": self.signature.to_dict(), **self.value,
@@ -149,6 +152,10 @@ class SourceCacheTests(unittest.TestCase):
         })
         self.assertEqual(self.fs.data[original_shard], original_payload)
         self.assertEqual(self.fs.data[self.source], self.original)
+        self.fs.fail_on = None
+        self.cache.save()
+        self.assertTrue(self.fs.exists(paths[0]))
+        self.assertEqual(self.summary.source_cache_writes, 2)
 
     # @spec SPEC-005#REQ-001 @spec SPEC-005#REQ-003 @adr ADR-005#DEC-001 @adr ADR-005#DEC-003
     def test_routing_uses_two_lowercase_hex_digits_across_utf8_paths(self):
