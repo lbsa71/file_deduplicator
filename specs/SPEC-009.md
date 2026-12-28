@@ -26,7 +26,7 @@ The provider MUST submit one ExifTool process per batch and request JSON
 numeric output, preserving coordinate order. Each request uses the configured
 database and a 100-kilometre search radius. The process receives coordinates
 and database arguments only. It MUST NOT receive photo paths or perform
-network geocoding. Reject a database path or rendered coordinate pair containing a line break before launching the process. The offline process has a 120-second timeout.
+network geocoding. Reject a database path, latitude or longitude containing a line break before launching the process. The offline process has a 120-second timeout.
 
 ## REQ-003 Return one place observation for each input
 

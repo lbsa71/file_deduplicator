@@ -16,8 +16,8 @@ lookup and pairing untouched. Tests record each adapter call independently.
 ## Acceptance examples
 
 - A top-level page at `https://localhost:8099/photos` supplies the origin
-  `https://localhost:8099`. A claimed origin in the message is ignored. The
-  explicit default HTTPS port on the production URL has the same origin.
+  `https://localhost:8099`. A claimed origin in the message is ignored. A sender at `https://localhost:10443/photos` supplies origin
+  `https://localhost:10443` by the same rule. The explicit default HTTPS port on the production URL has the same origin.
   `https://photos.lbsa71.net:444/` yields `PAIR_ENDPOINT` with no adapter calls.
 - Reject an untrusted sender or malformed code before listing tabs. Missing
   frame or tab metadata gives the endpoint diagnostic. Account length is
