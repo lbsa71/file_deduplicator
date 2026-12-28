@@ -31,12 +31,13 @@ network geocoding. The offline process has a 120-second timeout.
 
 [ADR-009#DEC-002]
 
-The provider MUST decode one singleton JSON array per query in request order.
+The provider MUST decode one singleton JSON array containing a JSON object per query in request order.
 For each observation, preserve any city, subregion, region, country code,
 country name and distance supplied by ExifTool under the adapter's field
 names. Keep an empty object when no settlement is supplied. Allow process
 exit status 1 when complete output is available. Reject other nonzero
-statuses, subprocess errors, malformed response framing and any result count
+statuses, subprocess errors, malformed response framing (including a
+singleton array containing a null or non-object value) and any result count
 that differs from the input count. A failed batch supplies no partial results.
 
 ## Source

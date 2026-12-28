@@ -28,7 +28,7 @@ filesystem port. A miss returns no document.
   Replacing an existing entry with a changed signature persists the new
   signature together with the document, digest and checksum inside the
   same schema-versioned, library-bound shard. A new entry
-  has the same complete format.
+  has the same complete format, including its checksum on first save.
 
 The two hex digits are derived independently for each UTF-8 path. Fixture
 construction uses that naming rule and writes the expected schema directly. Existing shard read errors warn once per cache instance. The stored key is the checksum over the source digest and object.

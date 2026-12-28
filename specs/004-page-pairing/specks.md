@@ -1,7 +1,7 @@
 ---
 specks: 1
 import: ./spec.md
-sha256: 5850d9d4308b0def3cd645cc73a3dbe343142646ed2a32df804bbc96cfba70e8
+sha256: 575f642818a596428ba99a3a65ddb96804a045ecd7c722d0eccccac97ab7ef88
 ---
 # SPEC-004 Bind page pairing to PhotoFlow and the selected Google account
 
