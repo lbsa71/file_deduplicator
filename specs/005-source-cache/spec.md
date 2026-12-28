@@ -20,6 +20,8 @@ the decision to save a cache belong to the ingest caller.
   caller can reread the source.
 - Updating one path leaves other shard files and the original source bytes alone.
 
+The two hex digits are derived independently for each UTF-8 path. Existing shard read errors warn once per cache instance. The stored key is the checksum over the source digest and object.
+
 ## Source
 
 The [ingestion guide](../../apps/photoflow/README.md#one-pass) at `0e8d3a9`

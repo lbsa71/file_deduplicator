@@ -27,6 +27,8 @@ lookup and pairing untouched. Tests record each adapter call independently.
 - When the first tab is signed in to a different account and the second matches,
   pair with the second. If all accounts differ, issue no pairing request.
 
+A skipped candidate before the match and a second matching tab after it distinguish ordered lookup from looking up all tabs first.
+
 ## Source
 
 The [extension guide](../../packages/google-photos/README.md) at `0e8d3a9`

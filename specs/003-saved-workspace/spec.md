@@ -35,6 +35,8 @@ the supported actions and modes.
   the two remaining scope constraints and starts on the first page. Query
   filter values remain identical when that saved view or a photo link is parsed.
 
+Opening a saved view resets transient navigation. It keeps both the explicit filter values and the ordinary collection scope, including a favourite filter that conflicts with the favourite collection.
+
 ## Source
 
 The accepted [visual query and batch decision](../../apps/web/spec/adr/0001-visual-querying-and-saved-views.md)

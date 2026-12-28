@@ -1,7 +1,7 @@
 ---
 specks: 1
 import: ./spec.md
-sha256: 2f3fdcd3d7b1cbc600bfd1d8fcbe5919bc34fb7a6e2a57d60fab72aa2b946923
+sha256: f798312219cefe3c23eaf9f8cf904fd17763a4645e581b7717bb2c78e3bbd3eb
 ---
 # SPEC-001 Manual server preference
 

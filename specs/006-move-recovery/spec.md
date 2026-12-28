@@ -19,6 +19,8 @@ the calling library's existing writer coordination.
 - A clean replay after a crash finishes the same record and retains one
   move event. Running recovery again finds no completed intent to replay.
 
+An existing intent file must survive a journal-name collision. If replay encounters a conflicting first intent, a later valid intent remains pending. Exercise failures before publishing the sidecar, removing the old sidecar and removing the journal.
+
 ## Source
 
 The [ingestion recovery guide](../../apps/photoflow/README.md#recovery-and-supported-storage)

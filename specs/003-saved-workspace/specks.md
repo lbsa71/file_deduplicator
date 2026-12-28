@@ -1,7 +1,7 @@
 ---
 specks: 1
 import: ./spec.md
-sha256: 1545a0cec08ed65f5347f79bcc79280f9f7b377853b9ebfa1c3cec9047b2c125
+sha256: d08314abf7495299cdfac170a367930136ead709968f10cf7d4ac5b82506ef24
 ---
 # SPEC-003 Open saved views and prepare batch edits
 

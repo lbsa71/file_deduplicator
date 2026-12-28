@@ -47,6 +47,8 @@ stored preference means no selection.
 - **SC-003** Reopening after a preference change returns the selected origin
   and a byte-for-byte equivalent worker record without any pairing call.
 
+Use an absolute URL with a malformed IPv6 host to exercise parser syntax failure. A failed account pairing can occur after saving the next origin. The preference remains readable and the prior worker record stays intact.
+
 ## Existing authority
 
 At revision `be083a1d0f694e26236bfd7b3022affc860777b8` the

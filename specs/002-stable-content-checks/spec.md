@@ -35,6 +35,8 @@ short-read streams are outside this contract.
 - A stream read failure reaches the caller instead of producing a digest or
   a comparison. The filesystem context closes any open stream.
 
+Establish the right-hand in-memory stream before replacing either path. Both readers can then report equal data while the path signatures change.
+
 ## Source
 
 The [ingestion guide](../../apps/photoflow/README.md) at `0e8d3a9`
