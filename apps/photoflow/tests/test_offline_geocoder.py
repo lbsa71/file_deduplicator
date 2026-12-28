@@ -81,13 +81,17 @@ class OfflineGeocoderTests(unittest.TestCase):
 
     # @spec SPEC-009#REQ-002 @adr ADR-009#DEC-002
     def test_line_breaks_do_not_reach_the_process_argument_stream(self):
-        for directory, latitude in (("/mock/geo\nextra", 59.3),
-                                    ("/mock/geo", "59.3\rextra")):
-            with self.subTest(directory=directory, latitude=latitude):
-                with self.assertRaisesRegex(ValueError, "line break"):
-                    provider = self.geocoder.ExifToolGeocoder(database=directory)
-                    provider.lookup_many([{"latitude": latitude, "longitude": 18}])
-                self.run_tool.assert_not_called()
+        for delimiter in ('\r', '\n'):
+            for directory, latitude, longitude in (
+                ("/mock/geo" + delimiter + "extra", 59.3, 18),
+                ("/mock/geo", "59.3" + delimiter + "extra", 18),
+                ("/mock/geo", 59.3, "18" + delimiter + "extra"),
+            ):
+                with self.subTest(directory=directory, latitude=latitude, longitude=longitude):
+                    with self.assertRaisesRegex(ValueError, "line break"):
+                        provider = self.geocoder.ExifToolGeocoder(database=directory)
+                        provider.lookup_many([{"latitude": latitude, "longitude": longitude}])
+                    self.run_tool.assert_not_called()
 
     # @spec SPEC-009#REQ-003 @adr ADR-009#DEC-002
     def test_rejects_process_errors_and_incomplete_batches(self):

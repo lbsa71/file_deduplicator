@@ -307,3 +307,6 @@ reach the stdin argument file. Reject the argument before dispatch.
 For embedded metadata, reject a singleton JSON object outside the required
 array. Exercise consumption of a prepared row, individual fallback, and
 typed errors through the same mocked process boundary.
+
+Exercise both coordinate fields and both line delimiters. Check an arbitrary
+localhost port and retain partial batch rows when ExifTool reports status 1.

@@ -157,6 +157,20 @@ test("production sender on default HTTPS port :443 pairs with a maximum-length a
 });
 
 // @spec SPEC-004#REQ-001 @spec SPEC-004#REQ-003 @adr ADR-004#DEC-001 @adr ADR-004#DEC-002
+test("pairing preserves a non-default localhost port from the sender URL", async () => {
+  const { ports, calls } = harness();
+  const code = "x".repeat(43);
+  await pairFromPage(
+    { code, account: "expected" },
+    { url: "https://localhost:10443/photos", frameId: 0, tab: { id: 9 } },
+    ports,
+  );
+  assert.deepEqual(calls, [
+    { origin: "https://localhost:10443", code, tabId: 5 },
+  ]);
+});
+
+// @spec SPEC-004#REQ-001 @spec SPEC-004#REQ-003 @adr ADR-004#DEC-001 @adr ADR-004#DEC-002
 test("production HTTPS on a non-default port is rejected before tab enumeration", async () => {
   const { ports, inspected, calls } = harness();
   let tabsRead = 0;
@@ -318,7 +332,9 @@ test("the outgoing tab ID is the same one used for identity lookup", async () =>
     { url: "https://localhost:8099/photos", frameId: 0, tab: { id: 9 } },
     ports,
   );
-  assert.deepEqual(calls, [{ origin: "https://localhost:8099", code, tabId: 4 }]);
+  assert.deepEqual(calls, [
+    { origin: "https://localhost:8099", code, tabId: 4 },
+  ]);
 });
 
 // @spec SPEC-004#REQ-002 @spec SPEC-004#REQ-003 @adr ADR-004#DEC-001 @adr ADR-004#DEC-002
