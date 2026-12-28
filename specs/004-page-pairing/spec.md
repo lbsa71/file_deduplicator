@@ -14,7 +14,9 @@ web page's response to the user sit outside this helper.
 
 - A top-level page at `https://localhost:8099/photos` supplies the origin
   `https://localhost:8099`. A claimed origin in the message is ignored.
-- Reject an untrusted sender or malformed code before listing tabs.
+- Reject an untrusted sender or malformed code before listing tabs. Record
+  both the error and zero calls to the tab, identity and pair adapters when
+  the sender URL cannot be parsed.
 - When the first tab is signed in to a different account and the second matches,
   pair with the second. If all accounts differ, issue no pairing request.
 

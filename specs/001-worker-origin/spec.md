@@ -30,7 +30,7 @@ Only uppercase requirement keywords carry the meanings in
 
 ## Edge cases and success criteria
 
-Validation uses the browser URL parser's component values. Host case,
+Validation first checks that the supplied value is a nonempty string, then uses the browser URL parser's component values. Host case,
 default ports and a trailing root slash normalize. An empty query or fragment
 delimiter has an empty parsed component. A path that normalizes to the root
 has the root pathname. An explicit null endpoint is invalid while a null

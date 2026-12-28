@@ -9,7 +9,7 @@ server owns operation validation, target selection and revision checks.
 
 - **FR-001**: A batch edit MUST encode Add, Remove, Replace and Reset as distinct label operations. Split on newlines, trim entries, drop blanks and keep unique labels in first-seen order. A comma inside a label stays part of that label. Reject an empty Add or Remove. An empty Replace clears the field. Reset removes the override for the selected label field.
 - **FR-002**: For a supported draft, the client MUST encode favourite Yes and No as explicit boolean values and Reset as removal of the favourite override. A date correction carries the entered value, uses null for an empty value and can reset the override. Move requires a destination folder ID. Trash and Restore carry only their action.
-- **FR-003**: Opening a saved view MUST restore its query, filters and full collection scope and reset pagination and the photo, sign-in and return route state. Use Trash, Folders, Favorites, Duplicates and Photos in priority order when selecting the main view. Store every additional scope predicate that differs from that view's defaults so navigation and photo links preserve the same set of filters.
+- **FR-003**: Opening a saved view MUST restore its query, filters and full collection scope and reset pagination and the photo, sign-in and return route state. Use Trash, Folders, Favorites, Duplicates and Photos in priority order when selecting the main view. Store the folder, duplicate, favourite and Trash scope predicates that differ from that view's defaults so navigation and photo links preserve those constraints.
 
 ## Acceptance examples
 
