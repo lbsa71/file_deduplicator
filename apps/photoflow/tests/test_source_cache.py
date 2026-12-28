@@ -112,3 +112,41 @@ class SourceCacheTests(unittest.TestCase):
         self.assertEqual(saved["schema_version"], 1)
         self.assertEqual(self.fs.data[original_shard], original_payload)
         self.assertEqual(self.fs.data[self.source], self.original)
+
+    # @spec SPEC-005#REQ-001 @spec SPEC-005#REQ-003 @adr ADR-005#DEC-001 @adr ADR-005#DEC-003
+    def test_routing_uses_two_lowercase_hex_digits_across_utf8_paths(self):
+        names = [f"inbox/étude/{i}.json" for i in range(1024)]
+        expected = {}
+        for name in names:
+            expected.setdefault(self.shard(name), set()).add(name)
+            self.cache.put(name, self.signature, self.value)
+
+        self.cache.save()
+        self.assertGreater(len(expected), 200)
+        actual = set(self.fs.list_files(".photoflow/source-cache"))
+        self.assertEqual(actual, set(expected))
+        for filename, names_in_file in expected.items():
+            body = json.loads(self.fs.data[filename])
+            self.assertEqual(set(body["entries"]), names_in_file)
+            self.assertEqual(body["schema_version"], 1)
+
+    # @spec SPEC-005#REQ-001 @adr ADR-005#DEC-001
+    def test_unreadable_shard_warns_once_and_is_not_tried_again(self):
+        filename = self.shard(self.source)
+        self.fs.put(filename, encoded(self.payload()))
+        with patch.object(self.fs, "read_bytes", side_effect=OSError("cannot read")) as read:
+            self.assertIsNone(self.cache.get(self.source, self.signature))
+            self.assertIsNone(self.cache.get(self.source, self.signature))
+        read.assert_called_once_with(filename)
+        self.assertEqual(len(self.summary.warnings), 1)
+        self.assertIn("cannot read", self.summary.warnings[0])
+
+    # @spec SPEC-005#REQ-002 @adr ADR-005#DEC-002
+    def test_matching_entry_with_wrong_checksum_is_a_warned_miss(self):
+        filename = self.shard(self.source)
+        stored_checksum = self.payload()["entries"][self.source]["key"]
+        wrong_checksum = ("f" if stored_checksum[0] != "f" else "0") + stored_checksum[1:]
+        self.fs.put(filename, encoded(self.payload({"key": wrong_checksum})))
+        self.assertIsNone(self.cache.get(self.source, self.signature))
+        self.assertEqual(len(self.summary.warnings), 1)
+        self.assertIn(self.source, self.summary.warnings[0])

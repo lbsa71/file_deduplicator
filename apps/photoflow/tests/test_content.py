@@ -101,10 +101,12 @@ class ContentTests(unittest.TestCase):
                     @contextmanager
                     def open_snapshot(path):
                         snapshot = self.fs.data[path]
-                        opened.append(path)
-                        if path == "right.jpg":
-                            self.fs.put(stale, b"changed")
                         with io.BytesIO(snapshot) as stream:
+                            opened.append(path)
+                            # @spec SPEC-002#REQ-004 @adr ADR-002#DEC-001
+                            if path == "right.jpg":
+                                self.assertEqual(opened, ["left.jpg", "right.jpg"])
+                                self.fs.put(stale, b"changed")
                             yield stream
 
                     self.fs.open_binary = open_snapshot

@@ -239,3 +239,16 @@ test("generic identifiers remain subject to the label presence check before forw
     set: { favorite: false },
   });
 });
+
+// @spec SPEC-003#REQ-003 @adr ADR-003#DEC-002
+test("saved favourite view preserves an explicit contrary favourite predicate", () => {
+  const route = routeFromScope({ favorite: true, filters: { favorite: "no" } });
+  assert.equal(route.tab, "Favorites");
+  assert.deepEqual(route.scope, {});
+  const restored = parseRoute(routeURL(route));
+  assert.deepEqual(restored.filters, { favorite: "no" });
+  assert.deepEqual(queryScope(restored), {
+    favorite: true,
+    filters: { favorite: "no" },
+  });
+});

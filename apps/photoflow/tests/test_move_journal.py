@@ -133,3 +133,81 @@ class MoveJournalTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     self.journal.recover()
                 self.assertEqual(self.fs.data, before)
+
+    # @spec SPEC-006#REQ-001 @adr ADR-006#DEC-001
+    def test_journal_name_collision_leaves_existing_intent_unmodified(self):
+        pending = PENDING + "/00000000-0000-0000-0000-000000000001.json"
+        self.fs.put(pending, b"existing intent")
+        before = dict(self.fs.data)
+        with self.assertRaises(FileExistsError):
+            self.prepare()
+        self.assertEqual(self.fs.data, before)
+
+    # @spec SPEC-006#REQ-001 @spec SPEC-006#REQ-002 @spec SPEC-006#REQ-003 @adr ADR-006#DEC-001 @adr ADR-006#DEC-002 @adr ADR-006#DEC-003
+    def test_same_path_relink_checks_existing_sidecar_and_keeps_media(self):
+        self.before.file["sha256"] = self.record.sha
+        self.fs.put(self.old, encoded({"record_id": self.ident}))
+        before = dict(self.fs.data)
+        with self.assertRaises(ValueError):
+            self.journal.prepare(self.before, self.source, self.source, self.old)
+        self.assertEqual(self.fs.data, before)
+        self.fs.put(self.old, self.before.to_bytes())
+        result = self.journal.prepare(self.before, self.source, self.source, self.old)
+        self.assertEqual(self.fs.data[self.source], b"photo")
+        self.assertEqual(self.fs.data[self.old], result.to_bytes())
+        self.assertEqual(self.journal.recover(), 0)
+
+    # @spec SPEC-006#REQ-002 @spec SPEC-006#REQ-003 @adr ADR-006#DEC-001 @adr ADR-006#DEC-002 @adr ADR-006#DEC-003
+    def test_foreign_sidecar_or_changed_bytes_stop_first_intent(self):
+        journal = self.interrupt()
+        intent = self.fs.data[journal]
+        other_source = "inbox/b.jpg"
+        other_target = "undated/b.jpg"
+        other_record = Record.create(self.foreign_id, self.library, other_target)
+        other_record.file["sha256"] = self.record.sha
+        other_journal = PENDING + "/f-later.json"
+        self.fs.put(other_source, b"photo")
+        self.fs.put(other_journal, encoded({
+            **json.loads(intent), "source": other_source, "target": other_target,
+            "old_sidecar": other_source + SIDECAR, "record": other_record.data,
+        }))
+        for path, data in (
+            (self.new, Record.create(self.foreign_id, self.library, self.target).to_bytes()),
+            (self.source, b"wrong source"),
+            (self.target, b"wrong target"),
+        ):
+            with self.subTest(path=path):
+                prior = self.fs.data.get(path)
+                self.fs.put(path, data)
+                before = dict(self.fs.data)
+                with self.assertRaises(ValueError):
+                    self.journal.recover()
+                self.assertEqual(self.fs.data, before)
+                self.assertIn(other_journal, self.fs.data)
+                self.assertFalse(self.fs.exists(other_target))
+                if prior is None:
+                    self.fs.remove(path)
+                else:
+                    self.fs.put(path, prior)
+
+    # @spec SPEC-006#REQ-003 @adr ADR-006#DEC-003
+    def test_publish_and_cleanup_can_each_be_replayed(self):
+        for action, path in (("write", self.new), ("remove", self.old), ("remove", PENDING)):
+            with self.subTest(action=action, path=path):
+                self.setUp()
+
+                def interrupt(operation, target):
+                    if operation == action and (target == path or target.startswith(path + "/")):
+                        raise OSError("interrupted publication")
+
+                self.fs.fail_on = interrupt
+                with self.assertRaisesRegex(OSError, "interrupted publication"):
+                    self.prepare()
+                self.assertEqual(len(self.fs.list_files(PENDING)), 1)
+                self.fs.fail_on = None
+                self.assertEqual(self.journal.recover(), 1)
+                result = Record.parse(self.fs.data[self.new], self.library)
+                self.assertEqual(result.data["history"], self.record.data["history"])
+                self.assertEqual(self.fs.data[self.target], b"photo")
+                self.assertFalse(self.fs.exists(self.old))
+                self.assertEqual(self.journal.recover(), 0)

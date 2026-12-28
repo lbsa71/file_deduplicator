@@ -133,3 +133,9 @@ ingestion, the source cache and move journal can be characterized independently.
 Reuse the memory filesystem and fake IDs. Cover cache misses, shard writes and
 replay preconditions directly, then run the ordinary ingestion suite to verify
 the caller continues to compose those operations correctly.
+
+Pin the test boundaries identified by the reviews. Verify identity lookup
+stops at the first matching tab, retain explicit route filters, and check
+the stored endpoint through a failed pairing. For cache and recovery, use
+independent fixtures for shard routing, unreadable entries, intent
+collisions and interruption at publication steps.

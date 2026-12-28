@@ -24,6 +24,17 @@ function harness() {
 // @spec SPEC-004#REQ-001 @spec SPEC-004#REQ-002 @spec SPEC-004#REQ-003 @adr ADR-004#DEC-001 @adr ADR-004#DEC-002
 test("page pairing binds the endpoint to the sender and selects the matching Google account", async () => {
   const h = harness();
+  const candidates = [{ id: 4 }, { id: 5 }, { id: 6 }];
+  let tabReads = 0;
+  h.ports.tabs = async () => {
+    tabReads++;
+    return candidates;
+  };
+  h.ports.identity = async (id) => {
+    if (id === 6) assert.fail("Later tab was inspected after the match");
+    h.inspected.push(id);
+    return { account: id === 4 ? "other" : "expected" };
+  };
   const result = await pairFromPage(
     {
       code: "x".repeat(43),
@@ -33,6 +44,7 @@ test("page pairing binds the endpoint to the sender and selects the matching Goo
     { url: "https://localhost:8099/photos", frameId: 0, tab: { id: 9 } },
     h.ports,
   );
+  assert.equal(tabReads, 1);
   assert.deepEqual(h.inspected, [4, 5]);
   assert.deepEqual(result, { state: "connecting" });
   assert.deepEqual(h.calls, [
