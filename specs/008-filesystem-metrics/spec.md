@@ -9,7 +9,7 @@ or external decoder activity.
 
 - **FR-001**: The wrapper MUST forward arguments, results and errors of filesystem operations. Count inventory, list, stat, existence, read, open, write, move, remove, empty-directory removal and lock calls, count entries returned by inventory, and report successful directory removals. The wrapper MUST delegate unknown attribute names unchanged to the underlying filesystem.
 - **FR-002**: The wrapper MUST group file counters by application state, sidecar, source JSON and media, in that precedence order. Count stat and existence attempts by role even if the delegate raises, successful opens and reads, returned read bytes, completed atomic writes and their input payload bytes. Streaming `read` and `readinto` calls count the number of bytes returned, including zero on an empty read. Preserve the underlying stream's other attributes.
-- **FR-003**: The report MUST return a snapshot of operation and file counters in ordinary dictionaries and describe the scope as filesystem port calls and payload bytes. Exclude adapter-internal checks, tool file access, system call counts and physical device I/O.
+- **FR-003**: The report MUST return a snapshot of operation and file counters in ordinary dictionaries and describe the scope as filesystem port calls and payload bytes. Changing any returned counter dictionary MUST leave subsequent reports unchanged. Exclude adapter-internal checks, tool file access, system call counts and physical device I/O.
 
 ## Acceptance examples
 

@@ -38,7 +38,8 @@ names. Keep an empty object when no settlement is supplied. Allow process
 exit status 1 when complete output is available. Reject other nonzero
 statuses, subprocess errors, malformed response framing (including a
 singleton array containing a null or non-object value) and any result count
-that differs from the input count. A failed batch supplies no partial results.
+that differs from the input count. A failed batch supplies no partial results. A successful process with
+empty output fails a nonempty query batch because the result count is zero.
 
 ## Source
 
