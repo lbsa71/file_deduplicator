@@ -161,3 +161,32 @@ short-circuit reads and lazy shard loading through call logs.
 Verify a later-block mismatch, mutations between stream opens, isolated
 unchanged-cache puts and each signature field. Exercise default-port
 normalization and the tab calls for a successful opaque-account match.
+
+## Current review state
+
+The manual worker endpoint and the web package's descriptive module docstring
+have passing reviews. Use the committed ledgers to see the verdict for each
+active claim. Stable content checks, saved workspace, page pairing, source
+cache and move recovery have pinned contracts and passing characterization
+tests. Their independent review findings remain open.
+
+Review attempts are preserved in [the ratings ledger](../specks-ratings.jsonl).
+For the open groups, compare the pinned packet with the reported excerpt
+before changing code or rerunning a rating. In particular, three findings
+reported at `98602b9` describe evidence already in the committed tests:
+
+| Claim | Existing evidence |
+| --- | --- |
+| Later byte differences after a matching block | `test_full_comparison_checks_content_and_unequal_lengths` uses identical 1 MiB blocks followed by differing bytes. |
+| A changed cached document with a matching checksum | `test_matching_entry_misses_if_its_payload_cannot_be_verified` builds the checksum from the original entry before replacing the document. |
+| A production sender with an explicit HTTPS default port | `production pairing accepts a well-formed maximum-length account identifier` supplies `https://photos.lbsa71.net:443/studio` and asserts the resulting canonical origin. |
+
+The empty ingestion test package marker also remains pending. Specks 0.11.0
+sends an empty file as null text and the reviewers could not determine its
+classification. Its Git blob and empty excerpt are pinned in the ledgers.
+
+Move recovery still needs independent evidence for source-only replay,
+same-inode paths on different devices and multiple valid intents. Keep the
+filesystem fake for unit checks and the storage adapter suite for atomic file
+publication. The baseline report lists remaining original paths and the
+unfiltered strict report includes all tracked paths added during adoption.
