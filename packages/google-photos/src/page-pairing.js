@@ -19,24 +19,26 @@ export async function pairFromPage(message, sender, { tabs, identity, pair }) {
   )
     throw fail("PAIR_ENDPOINT");
   // @spec SPEC-004#REQ-002 @adr ADR-004#DEC-002
+  if (!message || typeof message !== "object" || Array.isArray(message))
+    throw fail("PAIR_CODE");
+  const { code, account } = message;
+  // @spec SPEC-004#REQ-002 @adr ADR-004#DEC-002
   if (
-    !message ||
-    typeof message !== "object" ||
-    Array.isArray(message) ||
-    typeof message.code !== "string" ||
-    !/^[A-Za-z0-9_-]{43}$/.test(message.code) ||
-    typeof message.account !== "string" ||
-    !message.account ||
-    message.account.length > 4096
+    typeof code !== "string" ||
+    !/^[A-Za-z0-9_-]{43}$/.test(code) ||
+    typeof account !== "string" ||
+    !account ||
+    account.length > 4096
   )
     throw fail("PAIR_CODE");
   // @spec SPEC-004#REQ-003 @adr ADR-004#DEC-001 @adr ADR-004#DEC-002
   for (const tab of await tabs()) {
     const current = await identity(tab.id);
-    if (current?.account === message.account)
+    // @spec SPEC-004#REQ-003 @adr ADR-004#DEC-001 @adr ADR-004#DEC-002
+    if (current?.account === account)
       return pair({
         origin: workerOrigin(url.origin),
-        code: message.code,
+        code,
         tabId: tab.id,
       });
   }

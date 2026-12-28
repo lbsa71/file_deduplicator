@@ -243,3 +243,13 @@ with one failed read and one empty stream. Use direct bounded reads to keep
 zero-byte EOF distinct from a stream exception. Retain the post-close
 signature checks and rerun the content tests. The other review follow-ups
 exercise unchanged behavior directly in their isolated fixtures.
+
+## Verify the plan before crossing its write boundary
+
+The reviews in `349405a` and `3e9e679` exposed live input changes between
+validation and dispatch. For a move, change the source bytes before calling
+prepare and assert that no pending manifest is left behind. Verify the source
+before journaling and reuse its stat signature only while it stays current.
+For page pairing, mutate the original envelope in the tab adapter and check
+the exact outgoing request. Retain the validated account and code locally
+before the first asynchronous call. Rerun the isolated and legacy suites.

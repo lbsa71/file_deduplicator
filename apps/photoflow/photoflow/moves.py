@@ -3,7 +3,7 @@
 import copy
 import json
 
-from .content import fingerprint
+from .content import fingerprint, stable
 from .model import PENDING, SIDECAR, Record, encoded, relative_path
 
 
@@ -19,10 +19,12 @@ class MoveJournal:
             if record.id != record_id:
                 raise ValueError(f'sidecar collision at {path}')
 
-    # @spec SPEC-006#REQ-002 @adr ADR-006#DEC-002
+    # @spec SPEC-006#REQ-001 @spec SPEC-006#REQ-002 @adr ADR-006#DEC-001 @adr ADR-006#DEC-002
     def _verify(self, path, expected_sha):
-        if fingerprint(self.fs, path)[0] != expected_sha:
-            raise ValueError(f'content conflict at {path}; pending operation retained')
+        signature = self.fs.stat(path)
+        if fingerprint(self.fs, path, signature)[0] != expected_sha:
+            raise ValueError(f'content conflict at {path}')
+        return signature
 
     # @spec SPEC-006#REQ-001 @adr ADR-006#DEC-001
     def prepare(self, record, source, target, old_sidecar):
@@ -38,9 +40,10 @@ class MoveJournal:
         self._check_sidecar(target + SIDECAR, record.id)
         self._check_sidecar(old_sidecar, record.id)
         # @spec SPEC-006#REQ-001 @adr ADR-006#DEC-001
+        source_signature = self._verify(source, record.sha)
         journal_path = PENDING + '/' + self.ids.new() + '.json'
         self.fs.atomic_write(journal_path, encoded(intent), replace=False)
-        return self.finish(journal_path, intent)
+        return self.finish(journal_path, intent, source_signature=source_signature)
 
     # @spec SPEC-006#REQ-001 @spec SPEC-006#REQ-002 @adr ADR-006#DEC-001
     def _validated_intent(self, intent, label):
@@ -59,16 +62,21 @@ class MoveJournal:
         return record, source, target, old_sidecar
 
     # @spec SPEC-006#REQ-002 @spec SPEC-006#REQ-003 @adr ADR-006#DEC-001 @adr ADR-006#DEC-002 @adr ADR-006#DEC-003
-    def finish(self, journal_path, intent):
+    def finish(self, journal_path, intent, *, source_signature=None):
         record, source, target, old_sidecar = self._validated_intent(intent, journal_path)
         new_sidecar = target + SIDECAR
         # @spec SPEC-006#REQ-002 @adr ADR-006#DEC-001
         self._check_sidecar(source + SIDECAR, record.id)
         self._check_sidecar(old_sidecar, record.id)
         self._check_sidecar(new_sidecar, record.id)
+        # @spec SPEC-006#REQ-001 @adr ADR-006#DEC-001
+        if source_signature is not None:
+            stable(self.fs, source, source_signature)
         # @spec SPEC-006#REQ-002 @adr ADR-006#DEC-002
         if self.fs.exists(target):
-            self._verify(target, record.sha)
+            # @spec SPEC-006#REQ-001 @spec SPEC-006#REQ-002 @adr ADR-006#DEC-001 @adr ADR-006#DEC-002
+            if source != target or source_signature is None:
+                self._verify(target, record.sha)
             # @spec SPEC-006#REQ-002 @adr ADR-006#DEC-002
             if source != target and self.fs.exists(source):
                 self._verify(source, record.sha)
@@ -84,7 +92,9 @@ class MoveJournal:
             # @spec SPEC-006#REQ-002 @adr ADR-006#DEC-002
             if not self.fs.exists(source):
                 raise ValueError(f'both media paths missing for {journal_path}')
-            self._verify(source, record.sha)
+            # @spec SPEC-006#REQ-001 @spec SPEC-006#REQ-002 @adr ADR-006#DEC-001 @adr ADR-006#DEC-002
+            if source_signature is None:
+                self._verify(source, record.sha)
             self.fs.move_no_replace(source, target)
             self._verify(target, record.sha)
         # @spec SPEC-006#REQ-003 @adr ADR-006#DEC-003

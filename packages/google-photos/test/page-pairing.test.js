@@ -178,6 +178,7 @@ test("an invalid one-time code or account fails before reading tabs", async () =
     null,
     undefined,
     [],
+    Object.assign([], { code: "x".repeat(43), account: "expected" }),
     "invalid",
     { code: "x".repeat(42), account: "expected" },
     { code: "x".repeat(44), account: "expected" },
@@ -226,6 +227,27 @@ test("lookup and pairing errors propagate without another pairing attempt", asyn
     assert.deepEqual(calls, []);
     assert.deepEqual(inspected, failingPort === "pair" ? [4, 5] : []);
   }
+});
+
+// @spec SPEC-004#REQ-002 @spec SPEC-004#REQ-003 @adr ADR-004#DEC-001 @adr ADR-004#DEC-002
+test("pairing uses the account and code that passed validation", async () => {
+  const { ports, calls, inspected } = harness();
+  const code = "x".repeat(43);
+  const message = { account: "expected", code };
+  ports.tabs = async () => {
+    message.account = "other";
+    message.code = "y".repeat(43);
+    return [{ id: 4 }, { id: 5 }];
+  };
+  await pairFromPage(
+    message,
+    { url: "https://localhost:8099/photos", frameId: 0, tab: { id: 9 } },
+    ports,
+  );
+  assert.deepEqual(inspected, [4, 5]);
+  assert.deepEqual(calls, [
+    { origin: "https://localhost:8099", code, tabId: 5 },
+  ]);
 });
 
 // @spec SPEC-004#REQ-002 @spec SPEC-004#REQ-003 @adr ADR-004#DEC-001 @adr ADR-004#DEC-002

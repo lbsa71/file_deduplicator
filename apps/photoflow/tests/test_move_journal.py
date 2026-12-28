@@ -343,6 +343,15 @@ class MoveJournalTests(unittest.TestCase):
         self.assertEqual(self.fs.data, before)
 
     # @spec SPEC-006#REQ-001 @adr ADR-006#DEC-001
+    def test_prepare_leaves_no_intent_if_source_bytes_disagree(self):
+        self.fs.put(self.source, b"other bytes")
+        before = dict(self.fs.data)
+        with self.assertRaisesRegex(ValueError, "content conflict"):
+            self.prepare()
+        self.assertEqual(self.fs.list_files(PENDING), ())
+        self.assertEqual(self.fs.data, before)
+
+    # @spec SPEC-006#REQ-001 @adr ADR-006#DEC-001
     def test_bad_record_or_sidecar_path_never_writes_a_pending_intent(self):
         for target, old_sidecar in (
             ("undated/different.jpg", self.old),
