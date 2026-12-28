@@ -2,6 +2,9 @@
 
 <!-- specks:index -->
 - [SPEC-001 Manual server preference](001-worker-origin/specks.md)
+- [SPEC-002 Stable content checks](002-stable-content-checks/specks.md)
+- [SPEC-003 Open saved views and prepare batch edits](003-saved-workspace/specks.md)
+- [SPEC-004 Bind page pairing to PhotoFlow and the selected Google account](004-page-pairing/specks.md)
 <!-- /specks:index -->
 
 Describe one durable capability in SPEC-NNN.md or in a numbered folder with specks.md. List a paired Spec Kit folder through its specks.md. Link to an unpaired spec.md for authoring. Use a Status line with ready, active, blocked, implemented (existing behavior, no dispatch or approval) or done in Specks records. Link each requirement to a decision. Domain guides list their immediate children.

@@ -1,0 +1,29 @@
+# Stable content checks
+
+PhotoFlow uses the complete bytes to establish content identity and to verify
+potential duplicate matches. The protection also applies when a comparison
+finds a difference.
+
+### Functional Requirements
+
+- **FR-001**: A stability check MUST compare the current complete stat signature with the supplied signature and raise `ChangedError` on a mismatch.
+- **FR-002**: Fingerprinting MUST return the lowercase SHA-256 digests of the whole byte stream and its first 1,024 bytes, in that order. If a prior signature is supplied, check it before opening the stream. Check the starting signature again before returning the digests.
+- **FR-003**: Byte comparison MUST return true only for identical complete media bytes, detect unequal lengths and differing bytes, and reject a signature change on either side before returning any result.
+
+## Acceptance examples
+
+- Two files that share the first 1,024 bytes and differ later have the same
+  sample digest and distinct full digests.
+- An empty file yields the digest of empty bytes for both values. A shorter
+  file uses all its bytes as its sample.
+- A file that changes while being read cannot establish a stable fingerprint.
+  If either compared file changes, the comparison fails even when the bytes
+  already differed.
+
+## Source
+
+The [ingestion guide](../../apps/photoflow/README.md) at `0e8d3a9`
+lines 72–90, 185–190 and 212–224 defines full and sample digests, source stability
+and byte comparison before establishing duplicate relationships. The code at
+that revision supplies the comparison and streaming details. The unit test
+uses synthetic bytes and an in-memory filesystem.

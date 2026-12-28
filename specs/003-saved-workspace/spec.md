@@ -1,0 +1,29 @@
+# Open saved views and prepare batch edits
+
+Opening a saved view restores a query, including combined collection scopes.
+A batch edit describes a change for the selected photos. These requirements
+cover the web client's conversion of saved queries and form input. The batch
+server owns operation validation, target selection and revision checks.
+
+### Functional Requirements
+
+- **FR-001**: A batch edit MUST encode Add, Remove, Replace and Reset as distinct label operations. Split on newlines, trim entries, drop blanks and keep unique labels in first-seen order. A comma inside a label stays part of that label. Reject an empty Add or Remove. An empty Replace clears the field. Reset removes the override for the selected label field.
+- **FR-002**: For a supported draft, the client MUST encode favourite Yes and No as explicit boolean values and Reset as removal of the favourite override. A date correction carries the entered value, uses null for an empty value and can reset the override. Move requires a destination folder ID. Trash and Restore carry only their action.
+- **FR-003**: Opening a saved view MUST restore its query, filters and full collection scope and reset pagination and the photo, sign-in and return route state. Use Trash, Folders, Favorites, Duplicates and Photos in priority order when selecting the main view. Store every additional scope predicate that differs from that view's defaults so navigation and photo links preserve the same set of filters.
+
+## Acceptance examples
+
+- Adding `Doe, Jane` on its own line adds one label. A blank Replace and a Reset
+  have different payloads.
+- Selecting favourite No sets false explicitly. Reset removes the override.
+  A missing destination gives an error before a move can be previewed.
+- A saved view for a folder, Trash and favourite photos opens on Trash, retains
+  the two remaining scope constraints and starts on the first page.
+
+## Source
+
+The accepted [visual query and batch decision](../../apps/web/spec/adr/0001-visual-querying-and-saved-views.md)
+at `0e8d3a9` lines 51–96 and the [web guide](../../apps/web/README.md)
+lines 257–274 describe persistence, separate operations and batch preview.
+The existing batch route tests exercise scope round trips. The implementation and
+form supply the payload shapes and defaults for those documented operations.

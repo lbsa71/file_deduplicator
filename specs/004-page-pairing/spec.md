@@ -1,0 +1,27 @@
+# Bind page pairing to PhotoFlow and the selected Google account
+
+This contract covers the background extension helper for page-based pairing.
+It uses supplied browser and pairing adapters. The pairing exchange and the
+web page's response to the user sit outside this helper.
+
+### Functional Requirements
+
+- **FR-001**: Before accessing Google tabs, the helper MUST require a parsed HTTPS sender URL with no username or password, production origin `https://photos.lbsa71.net` or hostname `localhost`, frame ID zero and an integer sender tab ID. A parsed sender that fails the gate MUST produce `PAIR_ENDPOINT`. An unparseable sender URL MUST fail before tab access.
+- **FR-002**: Before accessing Google tabs, the helper MUST require a 43-character base64url code and a nonempty string account identifier of at most 4,096 JavaScript string units. Invalid input MUST produce `PAIR_CODE`.
+- **FR-003**: The helper MUST inspect candidate tabs in enumeration order and pair exactly once with the first observed account that equals the requested account. Pass the normalized sender origin, supplied code and matched tab ID to the pairing adapter. Return the adapter result. If no tab matches, fail with `PAIR_SESSION`. A tab or pairing adapter rejection MUST propagate without trying another pairing.
+
+## Acceptance examples
+
+- A top-level page at `https://localhost:8099/photos` supplies the origin
+  `https://localhost:8099`. A claimed origin in the message is ignored.
+- Reject an untrusted sender or malformed code before listing tabs.
+- When the first tab is signed in to a different account and the second matches,
+  pair with the second. If all accounts differ, issue no pairing request.
+
+## Source
+
+The [extension guide](../../packages/google-photos/README.md) at `0e8d3a9`
+lines 357–363 describes sender binding, the matching account and refusal of
+subframes and other origins. The [contribution rules](../../CONTRIBUTING.md)
+require validation and propagation of failed lookups. The existing extension
+helper and its callers supply the precise input shape and diagnostics.
