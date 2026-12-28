@@ -42,8 +42,9 @@ short-read streams are outside this contract.
   A stale starting signature prevents the file from opening.
 - When the opened streams contain different bytes, changing either path
   after both opens still raises a signature error.
-- A stream read failure reaches the caller instead of producing a digest or
-  a comparison. The filesystem context closes any open stream.
+- Acquire streams using the filesystem context manager. A stream open or
+  read failure reaches the caller instead of producing a digest or a
+  comparison. The context closes streams that already opened.
 
 Use independent in-memory streams to model both kinds of race. Replacing a
 path after both streams open can leave equal bytes in the original streams.

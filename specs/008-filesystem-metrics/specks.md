@@ -1,7 +1,7 @@
 ---
 specks: 1
 import: ./spec.md
-sha256: 5a59624cd792b929ff50f186fc9379c71f9f4d0cfb34ecc50140fccfdc66816d
+sha256: e20d7415bd770d11df9a1107cda7c6fcb9ad2e515508ce131256dac8dc6af5fa
 ---
 # SPEC-008 Measure application filesystem access
 

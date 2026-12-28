@@ -1,9 +1,9 @@
 # Reuse validated source JSON
 
 The source cache stores disposable copies of imported JSON and its digest.
-The source file and its preserved observations remain authoritative. This
-contract covers the cache adapter. Source rereads, pass-wide statistics and
-the decision to save a cache belong to the ingest caller.
+The source file and its preserved observations remain authoritative.
+These requirements cover only `SourceCache` and its calls through the
+filesystem port. A miss returns no document.
 
 ### Functional Requirements
 

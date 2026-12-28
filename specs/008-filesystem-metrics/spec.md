@@ -17,6 +17,9 @@ or external decoder activity.
   open media stream contribute two read calls and two bytes.
 - Failed writes count the attempted port call and contribute no successful
   write or payload bytes.
+- Count failed delegation attempts for each type of filesystem call, and
+  propagate the original exceptions. A failed stream read contributes no
+  successful read or bytes.
 - Listing operations forward their prefix. Counting inventory entries does
   not add a separate list or stat call.
 

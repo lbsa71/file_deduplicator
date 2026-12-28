@@ -19,6 +19,9 @@ ingestion pass belongs to the calling stages.
 - A valid Trash value with a syntactically valid but offset-free timestamp
   is rejected as a stored decision. A legacy Trash manifest with neither a
   digest nor readable media cannot supply a decision or cause a write.
+- A favourite recovered from an active occurrence and a Trash choice
+  recovered from another occurrence in Trash can appear in the same
+  decision file for the shared digest.
 - A Restore supersedes an earlier Trash event for the same current bytes.
   A decision made before a content change is excluded.
 - Reconstructing decisions during a preview returns the same choices as a

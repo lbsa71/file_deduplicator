@@ -1,7 +1,7 @@
 ---
 specks: 1
 import: ./spec.md
-sha256: e76774a2bd00a03cbfb0e56fc103cd55ce7e1bc6243794121a10d5c236be30b6
+sha256: 7d27901550dcfa1d33e660c65dfd78174be4a81a75c69badf32b51c500c20274
 ---
 # SPEC-006 Recover media placement from a persisted intent
 
