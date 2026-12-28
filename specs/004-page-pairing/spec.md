@@ -26,7 +26,8 @@ lookup and pairing untouched. Tests record each adapter call independently.
   value passes the shape gate and still requires a matching observed account.
   Verify that tab listing starts for this shape-valid account. Record
   both the error and zero calls to the tab, identity and pair adapters when
-  the sender URL cannot be parsed. A deterministic parser failure fixture can
+  the sender URL cannot be parsed. Exercise a malformed HTTPS host with the
+  platform parser. A deterministic parser failure fixture can
   prove error identity as well as adapter isolation.
 - When the first tab is signed in to a different account and the second matches,
   pair with the second. If all accounts differ, issue no pairing request.

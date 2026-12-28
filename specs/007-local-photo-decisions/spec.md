@@ -16,6 +16,9 @@ ingestion pass belongs to the calling stages.
 
 - A saved local favourite survives a newer favourite event in a legacy
   sidecar. A missing Trash field can still be recovered from that sidecar.
+- A valid Trash value with a syntactically valid but offset-free timestamp
+  is rejected as a stored decision. A legacy Trash manifest with neither a
+  digest nor readable media cannot supply a decision or cause a write.
 - A Restore supersedes an earlier Trash event for the same current bytes.
   A decision made before a content change is excluded.
 - Reconstructing decisions during a preview returns the same choices as a

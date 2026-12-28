@@ -29,6 +29,9 @@ and leaves foreign sidecars intact. The journal does not re-run discovery.
   leave the old sidecar intact.
 - Same inode numbers on different devices do not establish a shared file.
 - Two independent valid intents both complete, and recovery returns two.
+- A conflicting first intent leaves the next valid intent pending. Remove
+  the conflict and restore the original state of the first target. The
+  pending intents can then both finish.
 
 An existing intent file must survive a journal-name collision. If replay encounters a conflicting first intent, a later valid intent remains pending. Exercise failures before publishing the sidecar, removing the old sidecar and removing the journal.
 

@@ -28,6 +28,9 @@ short-read streams are outside this contract.
   stable. A changed signature ends validation immediately. If the first blocks match and later blocks
   differ, the later difference determines the result. A file replaced
   between the two opens also fails the stability check.
+- Read the fingerprint sample and subsequent blocks through bounded reads.
+  A replacement after an initially matching signature still causes failure.
+  A right-stream open error closes the already-open left stream.
 - An empty file yields the digest of empty bytes for both values. A shorter
   file uses all its bytes as its sample.
 - A file that changes while being read cannot establish a stable fingerprint.
