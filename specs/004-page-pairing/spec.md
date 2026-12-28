@@ -18,6 +18,7 @@ lookup and pairing untouched. Tests record each adapter call independently.
 - A top-level page at `https://localhost:8099/photos` supplies the origin
   `https://localhost:8099`. A claimed origin in the message is ignored. The
   explicit default HTTPS port on the production URL has the same origin.
+  `https://photos.lbsa71.net:444/` yields `PAIR_ENDPOINT` with no adapter calls.
 - Reject an untrusted sender or malformed code before listing tabs. Missing
   frame or tab metadata gives the endpoint diagnostic. Account length is
   measured in UTF-16 code units, including both units of an emoji. Pairing

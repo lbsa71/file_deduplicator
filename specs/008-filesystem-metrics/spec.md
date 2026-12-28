@@ -13,6 +13,9 @@ or external decoder activity.
 
 ## Acceptance examples
 
+- A path under `.photoflow/` with a `.photo.json` suffix counts only as
+  application state. Elsewhere, that suffix counts as a sidecar.
+
 - One successful source JSON read contributes one open, one read and the
   JSON payload size. A two-byte read and a zero-byte end-of-file read on an
   open media stream contribute two read calls and two bytes.

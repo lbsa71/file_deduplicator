@@ -1,7 +1,7 @@
 ---
 specks: 1
 import: ./spec.md
-sha256: b78cd7673f6a7415f2bf73012d993a1cdf53925b4f1b7d9e940196f2b106ebbe
+sha256: 2f36fddd6ca82ff1001480e66822efd9f7a3c1efe1d06e04afed5cc9bd684084
 ---
 # SPEC-007 Preserve local photo decisions by content
 

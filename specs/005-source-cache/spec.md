@@ -26,7 +26,8 @@ filesystem port. A miss returns no document.
   returns the updated document, including fields it does not interpret.
 - Updating one path leaves other shard files and the original source bytes alone.
   Replacing an existing entry with a changed signature persists the new
-  signature together with the document, digest and checksum. A new entry
+  signature together with the document, digest and checksum inside the
+  same schema-versioned, library-bound shard. A new entry
   has the same complete format.
 
 The two hex digits are derived independently for each UTF-8 path. Fixture
