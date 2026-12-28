@@ -11,7 +11,7 @@ from tests.fakes import MemoryFS
 
 
 class ContentTests(unittest.TestCase):
-    # @spec SPEC-002#REQ-001 @spec SPEC-002#REQ-002 @spec SPEC-002#REQ-003 @spec SPEC-002#REQ-004 @adr ADR-002#DEC-001 @adr ADR-002#DEC-002
+    # @spec SPEC-002#REQ-001 @spec SPEC-002#REQ-002 @spec SPEC-002#REQ-004 @adr ADR-002#DEC-001
     def setUp(self):
         self.fs = MemoryFS()
 
@@ -99,6 +99,7 @@ class ContentTests(unittest.TestCase):
                     before = self.fs.stat(stale)
                     opened = []
 
+                    # @spec SPEC-002#REQ-004 @adr ADR-002#DEC-001
                     @contextmanager
                     def open_snapshot(path):
                         snapshot = self.fs.data[path]
@@ -156,3 +157,35 @@ class ContentTests(unittest.TestCase):
                     verify()
                 self.assertIs(caught.exception, failure)
                 self.assertEqual(calls, expected)
+
+    # @spec SPEC-002#REQ-003 @spec SPEC-002#REQ-004 @adr ADR-002#DEC-001 @adr ADR-002#DEC-002
+    def test_comparison_stops_reading_at_first_mismatch_and_rechecks_both_paths(self):
+        fs = self.fs
+        reads = []
+        checks = []
+
+        def observe_stat(path):
+            checks.append(path)
+            return fs.signatures[path]
+
+        class Stream(io.BytesIO):
+            def __init__(self, path):
+                super().__init__(fs.data[path])
+                self.path = path
+
+            def read(self, size):
+                reads.append((self.path, size))
+                return super().read(size)
+
+        @contextmanager
+        def open_stream(path):
+            with Stream(path) as stream:
+                yield stream
+
+        fs.put("left.jpg", b"a" * (2 * 1024**2))
+        fs.put("right.jpg", b"b" + b"a" * (2 * 1024**2 - 1))
+        fs.stat = observe_stat
+        fs.open_binary = open_stream
+        self.assertFalse(same_bytes(fs, "left.jpg", "right.jpg"))
+        self.assertEqual(reads, [("left.jpg", 1024**2), ("right.jpg", 1024**2)])
+        self.assertEqual(checks, ["left.jpg", "right.jpg", "left.jpg", "right.jpg"])

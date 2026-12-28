@@ -26,6 +26,7 @@ def fingerprint(fs, path, expected=None):
         # @spec SPEC-002#REQ-002 @adr ADR-002#DEC-002
         prefix = stream.read(1024)
         full.update(prefix)
+        # @spec SPEC-002#REQ-002 @adr ADR-002#DEC-002
         while block := stream.read(BLOCK):
             full.update(block)
     # @spec SPEC-002#REQ-002 @adr ADR-002#DEC-001

@@ -163,6 +163,10 @@ test("an invalid one-time code or account fails before reading tabs", async () =
   assert.equal(calls.length, 1);
   tabReads.length = inspected.length = calls.length = 0;
   for (const message of [
+    null,
+    undefined,
+    [],
+    "invalid",
     { code: "x".repeat(42), account: "expected" },
     { code: "x".repeat(44), account: "expected" },
     { code: "x".repeat(42) + "+", account: "expected" },

@@ -152,3 +152,8 @@ Keep the preference suite independent of page pairing. Exercise place
 replacement and reset, record tab enumeration for a shape-valid account,
 and count move events in recovery fixtures. Cite the file setup and hash
 returns where the review identified missing authority.
+
+The helper-level page pairing review in `6e162d1` found that a null message
+raised a native type error. Verify that missing and non-object messages
+reach the existing `PAIR_CODE` diagnostic with empty adapter logs. Verify
+short-circuit reads and lazy shard loading through call logs.

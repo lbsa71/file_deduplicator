@@ -188,3 +188,19 @@ class SourceCacheTests(unittest.TestCase):
             self.cache.save()
             self.assertEqual([call.args[0] for call in retry.call_args_list], paths[:1])
         self.assertEqual(self.summary.source_cache_writes, 2)
+
+    # @spec SPEC-005#REQ-001 @spec SPEC-005#REQ-002 @adr ADR-005#DEC-001 @adr ADR-005#DEC-002
+    def test_loads_each_accessed_shard_once_and_never_opens_unused_shards(self):
+        names = [self.source, "inbox/a-different-source.json", "other/unused.json"]
+        paths = [self.shard(name) for name in names]
+        self.assertEqual(len(set(paths)), len(names))
+        for name, path in zip(names, paths):
+            payload = self.payload()
+            payload["entries"][name] = payload["entries"].pop(self.source)
+            self.fs.put(path, encoded(payload))
+        with patch.object(self.fs, "read_bytes", wraps=self.fs.read_bytes) as read:
+            fresh = SourceCache(self.fs, "test-library", self.summary)
+            read.assert_not_called()
+            for name in (names[1], names[0], names[1], names[0]):
+                self.assertEqual(fresh.get(name, self.signature), self.value)
+        self.assertEqual([call.args[0] for call in read.call_args_list], [paths[1], paths[0]])
